@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Supplier Dashboard - SkillLink</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      background: #f9fafb;
+    }
+    .content-hidden {
+      display: none;
+    }
+    /* Spinner for the main loader */
+    #loaderContainer {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      height: 100vh;
+      background-color: #f9fafb;
+    }
+    .loader {
+      border: 4px solid #f3f3f3;
+      border-top: 4px solid #7c3aed;
+      border-radius: 50%;
+      width: 40px;
+      height: 40px;
+      animation: spin 1s linear infinite;
+    }
+    @keyframes spin {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+  </style>
+</head>
+<body class="bg-gray-50 min-h-screen">
+
+  <!-- Main page loader -->
+  <div id="loaderContainer">
+    <div class="loader"></div>
+    <p class="mt-4 text-lg font-medium text-gray-700">Loading Your Dashboard...</p>
+  </div>
+  
+  <!-- Main Dashboard Content (Hidden by default) -->
+  <div id="dashboardContent" class="content-hidden min-h-screen flex flex-col">
+    <!-- Navigation -->
+    <nav class="bg-white shadow-sm">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="flex justify-between h-16">
+          <div class="flex items-center">
+            <a href="index.html" class="flex-shrink-0 flex items-center">
+              <span class="text-2xl font-bold text-purple-600">SkillLink</span>
+            </a>
+          </div>
+          <div class="flex items-center">
+              <a href="index.html" class="text-gray-700 hover:text-purple-600 px-3 py-2 text-sm font-medium">Back to Home</a>
+              <!-- NEW: Real Logout Button -->
+              <button id="logoutButton" class="bg-red-600 text-white px-4 py-2 rounded-lg hover:bg-red-700 transition duration-200 ml-4">Logout</button>
+          </div>
+        </div>
+      </div>
+    </nav>
+
+    <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+      <h1 class="text-3xl font-bold text-gray-900 mb-6">Supplier Dashboard</h1>
+
+      <!-- Profile Summary Section (Will be populated by data) -->
+      <div class="bg-white rounded-xl shadow-lg p-6 mb-8">
+          <h2 class="text-2xl font-semibold text-gray-800 mb-4">My Profile</h2>
+          <div id="profileDetails" class="grid grid-cols-1 md:grid-cols-2 gap-4 text-gray-700">
+            <p>Loading profile...</p>
+          </div>
+          <button class="mt-6 bg-gray-600 text-white px-4 py-2 rounded-lg font-semibold hover:bg-gray-700 transition duration-200" onclick="alert('Edit Profile functionality coming soon!')">Edit Profile</button>
+      </div>
+
+      <!-- Service Requests Section (Will be populated by data) -->
+      <h2 class="text-2xl font-semibold text-gray-800 mb-4">New Service Requests</h2>
+      <div id="newServiceRequests" class="space-y-6 mb-8">
+        <p id="noNewRequests" class="text-gray-500">No new service requests at this time.</p>
+        <!-- Request cards will be dynamically inserted here -->
+      </div>
+
+      <!-- Pending Requests Section (Will be populated by data) -->
+      <h2 class="text-2xl font-semibold text-gray-800 mb-4 mt-8">My Accepted Jobs (Pending)</h2>
+      <div id="pendingRequests" class="space-y-6 mb-8">
+          <p id="noPendingRequests" class="text-gray-500">No pending jobs.</p>
+          <!-- Pending request cards will be dynamically inserted here -->
+      </div>
+
+      <!-- Completed Tasks Section (Will be populated by data) -->
+      <h2 class="text-2xl font-semibold text-gray-800 mb-4 mt-8">My Completed Jobs</h2>
+      <div id="completedTasks" class="space-y-6 mb-8">
+        <p id="noCompletedTasks" class="text-gray-500">No completed jobs yet.</p>
+          <!-- Completed task cards will be dynamically inserted here -->
+      </div>
+    </div>
+  </div> <!-- End of #dashboardContent -->
+
+  <script type="module">
+    // ---
+    // --- NEW CLEANUP: Importing from our single config file
+    // ---
+    import { auth, db } from './firebase-config.js';
+    
+    // Import only the *functions* this page needs
+    import { 
+      onAuthStateChanged,
+      signOut
+    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import { 
+      doc, 
+      getDoc,
+      collection, 
+      onSnapshot,
+      query, 
+      where, 
+      updateDoc
+    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+    
+    // --- Get UI Elements ---
+    const loaderContainer = document.getElementById('loaderContainer');
+    const dashboardContent = document.getElementById('dashboardContent');
+
+    // --- Make functions globally available ---
+    window.markAsCompleted = markAsCompleted;
+    window.cancelJob = cancelJob;
+    // NEW: Making updateJobStatus global so the buttons can call it
+    window.updateJobStatus = updateJobStatus;
+    
+    let currentSupplier = null; // Store the supplier's data
+
+    // --- Security Guard (RBAC Check) ---
+    onAuthStateChanged(auth, async (user) => {
+      try {
+        if (user) {
+          // 1. User is logged in. Check their *role*.
+          const userDocRef = doc(db, "users", user.uid);
+          const userDoc = await getDoc(userDocRef);
+
+          if (userDoc.exists() && userDoc.data().role === 'supplier') {
+            // 2. User is a SUPPLIER! Now, get their *supplier profile*.
+            // We assume the supplier profile is stored with their email as the ID.
+            const supplierDocRef = doc(db, "suppliers", user.email);
+            const supplierDoc = await getDoc(supplierDocRef);
+
+            if (supplierDoc.exists()) {
+              currentSupplier = supplierDoc.data();
+              // 3. Load the page and data
+              dashboardContent.classList.remove('content-hidden');
+              loadProfile();
+              loadAssignedJobs(user.email);
+            } else {
+              // They are a supplier, but their profile doesn't exist?
+              console.error("User is a supplier, but no supplier profile found.");
+              alert("Your supplier profile is not set up correctly. Please contact admin.");
+              window.location.href = './index.html';
+            }
+          } else {
+            // 4. User is just a customer or admin. Kick them out.
+            console.log("Access Denied. User is not a supplier.");
+            window.location.href = './index.html';
+          }
+        } else {
+          // 5. No user is logged in. Kick them out.
+          console.log("Access Denied. No user logged in.");
+          window.location.href = './login.html';
+        }
+      } catch (error) {
+        console.error("Auth check failed:", error);
+        window.location.href = './login.html';
+      } finally {
+        // 6. ALWAYS hide the loader.
+        loaderContainer.style.display = 'none';
+      }
+    });
+
+    // --- Logout Button ---
+    document.getElementById('logoutButton').addEventListener('click', () => {
+      signOut(auth).then(() => {
+        console.log('User signed out.');
+        window.location.href = 'login.html';
+      }).catch((error) => {
+        console.error('Sign out error', error);
+      });
+    });
+
+    // --- Data Loading Functions ---
+
+    // 1. Load This Supplier's Profile
+    function loadProfile() {
+      if (!currentSupplier) return;
+      
+      const profileDetails = document.getElementById('profileDetails');
+      const services = currentSupplier.services && Array.isArray(currentSupplier.services) 
+                       ? currentSupplier.services.join(', ') 
+                       : 'N/A';
+                       
+      profileDetails.innerHTML = `
+        <div><span class="font-medium">Name:</span> ${currentSupplier.firstName} ${currentSupplier.lastName}</div>
+        <div><span class="font-medium">Services:</span> ${services}</div>
+        <div><span class="font-medium">Email:</span> ${currentSupplier.email}</div>
+        <div><span class="font-medium">Phone:</span> ${currentSupplier.phone}</div>
+        <div><span class="font-medium">Hourly Rate:</span> $${currentSupplier.hourlyRate}/hr</div>
+        <div><span class="font-medium">Status:</span> <span class="text-green-600 font-semibold">Active</span></div>
+      `;
+    }
+
+    // 2. Load all jobs (new, pending, completed) assigned to this supplier
+    function loadAssignedJobs(supplierEmail) {
+      // Query for all bookings assigned to this supplier's email
+      const q = query(collection(db, "bookings"), where("assignedSupplierEmail", "==", supplierEmail));
+
+      onSnapshot(q, (querySnapshot) => {
+        const newRequestsContainer = document.getElementById('newServiceRequests');
+        const pendingRequestsContainer = document.getElementById('pendingRequests');
+        const completedTasksContainer = document.getElementById('completedTasks');
+        
+        // Clear all tables
+        newRequestsContainer.innerHTML = '';
+        pendingRequestsContainer.innerHTML = '';
+        completedTasksContainer.innerHTML = '';
+
+        let newCount = 0;
+        let pendingCount = 0;
+        let completedCount = 0;
+
+        querySnapshot.forEach((doc) => {
+          const booking = doc.data();
+          const bookingId = doc.id;
+          
+          if (booking.status === 'Assigned') {
+            // NEW jobs the admin just assigned
+            newRequestsContainer.innerHTML += createNewRequestCard(booking, bookingId);
+            newCount++;
+          } else if (booking.status === 'Accepted') {
+            // Jobs the supplier has ACCEPTED but not completed
+            pendingRequestsContainer.innerHTML += createPendingRequestCard(booking, bookingId);
+            pendingCount++;
+          } else if (booking.status === 'Completed') {
+            // Jobs the supplier has COMPLETED
+            completedTasksContainer.innerHTML += createCompletedTaskCard(booking, bookingId);
+            completedCount++;
+          }
+        });
+
+        // Show "No requests" messages if counts are zero
+        if (newCount === 0) newRequestsContainer.innerHTML = '<p id="noNewRequests" class="text-gray-500">No new service requests at this time.</p>';
+        if (pendingCount === 0) pendingRequestsContainer.innerHTML = '<p id="noPendingRequests" class="text-gray-500">No pending jobs.</p>';
+        if (completedCount === 0) completedTasksContainer.innerHTML = '<p id="noCompletedTasks" class="text-gray-500">No completed jobs yet.</p>';
+
+      }, (error) => {
+        console.error("Error loading assigned jobs: ", error);
+      });
+    }
+
+    // --- Card Creation Functions ---
+
+    function createNewRequestCard(booking, bookingId) {
+      return `
+        <div class="bg-white rounded-xl shadow-lg p-6">
+          <h3 class="text-xl font-semibold text-gray-800">New Request from ${booking.customerName}</h3>
+          <p class="text-gray-600">Service: ${booking.serviceType}</p>
+          <p class="text-gray-600">Address: ${booking.serviceLocation}</p>
+          <p class="text-gray-600">Requested Time: ${booking.scheduledTime}</p>
+          <div class="flex justify-end mt-4">
+            <button class="bg-green-600 text-white px-4 py-2 rounded-lg font-semibold hover:bg-green-700" onclick="updateJobStatus('${bookingId}', 'Accepted')">Accept</button>
+            <button class="bg-red-600 text-white px-4 py-2 rounded-lg font-semibold hover:bg-red-700 ml-2" onclick="updateJobStatus('${bookingId}', 'Declined')">Decline</button>
+          </div>
+        </div>
+      `;
+    }
+
+    function createPendingRequestCard(booking, bookingId) {
+      return `
+        <div class="bg-white rounded-xl shadow-lg p-6">
+          <h3 class="text-xl font-semibold text-gray-800">Job for ${booking.customerName}</h3>
+          <p class="text-gray-600">Service: ${booking.serviceType}</p>
+          <p class="text-gray-600">Address: ${booking.serviceLocation}</p>
+          <p class="text-gray-600">Time: ${booking.scheduledTime}</p>
+          <p class="text-blue-600 mt-2 font-semibold">Status: Accepted</p>
+          <div class="flex justify-end mt-4">
+            <button class="bg-green-600 text-white px-4 py-2 rounded-lg font-semibold hover:bg-green-700" onclick="markAsCompleted('${bookingId}')">Mark as Completed</button>
+            <button class="bg-red-600 text-white px-4 py-2 rounded-lg font-semibold hover:bg-red-700 ml-2" onclick="cancelJob('${bookingId}')">Cancel Job</button>
+          </div>
+        </div>
+      `;
+    }
+
+    function createCompletedTaskCard(booking, bookingId) {
+      return `
+        <div class="bg-white rounded-xl shadow-lg p-6 opacity-70">
+          <h3 class="text-xl font-semibold text-gray-800">Job for ${booking.customerName}</h3>
+          <p class="text-gray-600">Service: ${booking.serviceType}</p>
+          <p class="text-gray-600">Address: ${booking.serviceLocation}</p>
+          <p class="text-green-600 mt-2 font-semibold">Status: Completed</p>
+        </div>
+      `;
+    }
+
+    // --- Action Functions (for buttons) ---
+
+    // Generic function for Accept/Decline
+    async function updateJobStatus(bookingId, newStatus) {
+      const bookingDocRef = doc(db, "bookings", bookingId);
+      let updateData = {};
+
+      if (newStatus === 'Accepted') {
+        console.log(`Accepting job: ${bookingId}`);
+        updateData = { status: 'Accepted' };
+      } else if (newStatus === 'Declined') {
+        console.log(`Declining job: ${bookingId}`);
+        // Send it back to the admin pool
+        updateData = { 
+          status: 'Pending',
+          assignedSupplierEmail: null,
+          assignedSupplierName: null
+        };
+      }
+      
+      try {
+        await updateDoc(bookingDocRef, updateData);
+        console.log(`Booking ${bookingId} status updated to ${newStatus}`);
+      } catch (error) {
+        console.error("Error updating job status: ", error);
+      }
+    }
+    
+    // Mark as Completed
+    async function markAsCompleted(bookingId) {
+      console.log(`Completing job: ${bookingId}`);
+      const bookingDocRef = doc(db, "bookings", bookingId);
+      try {
+        await updateDoc(bookingDocRef, {
+          status: 'Completed',
+          completedAt: new Date()
+        });
+        console.log(`Booking ${bookingId} marked as completed.`);
+      } catch (error) {
+        console.error("Error completing job: ", error);
+      }
+    }
+
+    // Cancel a job (send it back to admin)
+    async function cancelJob(bookingId) {
+      console.log(`Cancelling job: ${bookingId}`);
+      
+      // We removed the 'confirm()' popup because it can be buggy
+      // You can add a custom modal here if you want
+      
+      const bookingDocRef = doc(db, "bookings", bookingId);
+      try {
+        await updateDoc(bookingDocRef, {
+          status: 'Pending', // Set status back to Pending
+          assignedSupplierEmail: null,
+          assignedSupplierName: null
+        });
+        console.log(`Booking ${bookingId} cancelled and returned to pool.`);
+      } catch (error) {
+        console.error("Error cancelling job: ", error);
+      }
+    }
+
+  </script>
+</body>
+</html>

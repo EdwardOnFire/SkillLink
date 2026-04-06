@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>SkillLink Login/Register</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gradient-to-r from-purple-500 to-indigo-600 min-h-screen flex items-center justify-center px-4">
+
+  <div class="bg-white shadow-lg rounded-lg p-8 max-w-md w-full">
+    <h1 class="text-3xl font-bold text-center mb-6 text-indigo-700">SkillLink</h1>
+
+    <!-- Toggle buttons -->
+    <div class="flex justify-center mb-6 space-x-2">
+      <button id="loginToggle" class="text-indigo-700 font-semibold border-b-2 border-indigo-700 px-4 py-2 focus:outline-none">Login</button>
+      <button id="registerToggle" class="text-gray-400 px-4 py-2 focus:outline-none">Register</button>
+      <button id="resetToggle" class="text-gray-400 px-4 py-2 focus:outline-none">Forgot Password</button>
+    </div>
+
+    <!-- Message -->
+    <p id="message" class="mb-4 text-center font-medium"></p>
+
+    <!-- Login Form -->
+    <form id="loginForm" class="space-y-4">
+      <input type="email" id="loginEmail" placeholder="Email" required class="w-full border border-gray-300 rounded px-3 py-2 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+      <input type="password" id="loginPassword" placeholder="Password" required class="w-full border border-gray-300 rounded px-3 py-2 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+      <button type="submit" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-semibold py-2 rounded transition">Login</button>
+    </form>
+
+    <!-- Register Form (hidden initially) -->
+    <form id="registerForm" class="space-y-4 hidden">
+      <input type="text" id="registerName" placeholder="Full Name" required class="w-full border border-gray-300 rounded px-3 py-2 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+      <input type="email" id="registerEmail" placeholder="Email" required class="w-full border border-gray-300 rounded px-3 py-2 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+      <input type="password" id="registerPassword" placeholder="Password" required class="w-full border border-gray-300 rounded px-3 py-2 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+      <input type="password" id="registerConfirmPassword" placeholder="Confirm Password" required class="w-full border border-gray-300 rounded px-3 py-2 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+      <button type="submit" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-semibold py-2 rounded transition">Register</button>
+    </form>
+
+    <!-- Reset Password Form (hidden initially) -->
+    <form id="resetForm" class="space-y-4 hidden">
+      <input type="email" id="resetEmail" placeholder="Enter your registered Email" required class="w-full border border-gray-300 rounded px-3 py-2 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+      <button type="submit" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-semibold py-2 rounded transition">Reset Password</button>
+    </form>
+  </div>
+
+  <!-- 
+    ============================================================
+    FIREBASE SDK AND NEW JAVASCRIPT LOGIC
+    This is the new backend connection
+    ============================================================
+  -->
+  <script type="module">
+    // ---
+    // --- NEW CLEANUP: Importing from our single config file
+    // ---
+    import { auth, db } from './firebase-config.js';
+    
+    // Import only the *functions* this page needs
+    import { 
+      createUserWithEmailAndPassword, 
+      signInWithEmailAndPassword,
+      sendPasswordResetEmail
+    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import { 
+      doc, 
+      setDoc, // We use this to create the new user document
+      serverTimestamp
+    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+    
+    // ---
+    // --- REDUNDANT CODE REMOVED ---
+    // --- The 20-line firebaseConfig and init lines are gone.
+    // ---
+
+    // --- UI elements ---
+    const loginToggle = document.getElementById('loginToggle');
+    const registerToggle = document.getElementById('registerToggle');
+    const resetToggle = document.getElementById('resetToggle');
+    const loginForm = document.getElementById('loginForm');
+    const registerForm = document.getElementById('registerForm');
+    const resetForm = document.getElementById('resetForm');
+    const message = document.getElementById('message');
+
+    // --- Helper to show messages ---
+    function showMessage(text, isError = false) {
+      message.textContent = text;
+      if (isError) {
+        message.classList.add('text-red-600');
+        message.classList.remove('text-green-600');
+      } else {
+        message.classList.remove('text-red-600');
+        message.classList.add('text-green-600');
+      }
+    }
+
+    // Function to show only one form and update toggle button styles
+    function showForm(formToShow) {
+      showMessage(''); // Clear message
+      loginForm.classList.add('hidden');
+      registerForm.classList.add('hidden');
+      resetForm.classList.add('hidden');
+
+      [loginToggle, registerToggle, resetToggle].forEach(toggle => {
+        toggle.classList.remove('border-indigo-700', 'text-indigo-700', 'font-semibold');
+        toggle.classList.add('text-gray-400');
+      });
+
+      let activeToggle;
+      if (formToShow === 'login') {
+        loginForm.classList.remove('hidden');
+        activeToggle = loginToggle;
+      } else if (formToShow === 'register') {
+        registerForm.classList.remove('hidden');
+        activeToggle = registerToggle;
+      } else if (formToShow === 'reset') {
+        resetForm.classList.remove('hidden');
+        activeToggle = resetToggle;
+      }
+      activeToggle.classList.add('border-indigo-700', 'text-indigo-700', 'font-semibold');
+      activeToggle.classList.remove('text-gray-400');
+    }
+
+    // Initial form shown
+    showForm('login');
+
+    // Toggle buttons event listeners
+    loginToggle.addEventListener('click', () => showForm('login'));
+    registerToggle.addEventListener('click', () => showForm('register'));
+    resetToggle.addEventListener('click', () => showForm('reset'));
+
+    // --- NEW: Registration form submit ---
+    registerForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      showMessage('');
+
+      const name = document.getElementById('registerName').value.trim();
+      const email = document.getElementById('registerEmail').value.trim().toLowerCase();
+      const password = document.getElementById('registerPassword').value;
+      const confirmPassword = document.getElementById('registerConfirmPassword').value;
+
+      if (password !== confirmPassword) {
+        showMessage("Passwords do not match!", true);
+        return;
+      }
+
+      try {
+        const userCredential = await createUserWithEmailAndPassword(auth, email, password);
+        const user = userCredential.user;
+        
+        // --- THIS IS THE NEW PART ---
+        // Create a new document in the "users" collection
+        const userDocRef = doc(db, "users", user.uid); // The doc ID is the User ID
+        await setDoc(userDocRef, {
+          uid: user.uid,
+          name: name,
+          email: email,
+          role: "customer", // Assign a default role
+          createdAt: serverTimestamp()
+        });
+        // --- END OF NEW PART ---
+
+        showMessage("Registration successful! Logging you in...", false);
+        registerForm.reset();
+        
+        // Redirect to homepage after successful registration
+        setTimeout(() => {
+          window.location.href = './index.html'; // Redirect to main homepage
+        }, 1500);
+
+      } catch (error) {
+        console.error("Registration Error: ", error);
+        showMessage(error.message, true);
+      }
+    });
+
+    // --- NEW: Login form submit ---
+    loginForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      showMessage('');
+
+      const email = document.getElementById('loginEmail').value.trim().toLowerCase();
+      const password = document.getElementById('loginPassword').value;
+
+      try {
+        await signInWithEmailAndPassword(auth, email, password);
+        
+        showMessage("Login successful! Redirecting...", false);
+        loginForm.reset();
+
+        // Redirect to homepage after successful login
+        setTimeout(() => {
+          window.location.href = './index.html'; // Redirect to main homepage
+        }, 1500);
+
+      } catch (error) {
+        console.error("Login Error: ", error);
+        showMessage(error.message, true);
+      }
+    });
+
+    // --- NEW: Reset password form submit ---
+    resetForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      showMessage('');
+
+      const email = document.getElementById('resetEmail').value.trim().toLowerCase();
+
+      try {
+        await sendPasswordResetEmail(auth, email);
+        showMessage("Password reset email sent! Check your inbox.", false);
+        resetForm.reset();
+      } catch (error) {
+        console.error("Reset Error: ", error);
+        showMessage(error.message, true);
+      }
+    });
+
+  </script>
+</body>
+</html>

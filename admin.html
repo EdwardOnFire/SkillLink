@@ -1,0 +1,536 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>SkillLink Admin Management</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<style>
+  body { 
+    font-family: 'Inter', sans-serif; 
+    background: #f9fafb; 
+  }
+  .content-hidden {
+    display: none;
+  }
+  /* Spinner for the main loader */
+  #loaderContainer {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    height: 100vh;
+    background-color: #f9fafb;
+    transition: opacity 0.3s ease-out;
+  }
+  .loader {
+    border: 4px solid #f3f3f3;
+    border-top: 4px solid #7c3aed;
+    border-radius: 50%;
+    width: 40px;
+    height: 40px;
+    animation: spin 1s linear infinite;
+  }
+  @keyframes spin {
+    0% { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
+  }
+
+  /* ============================================
+    NEW: Mobile Responsive Table Fix
+    This will make the tables scroll sideways
+    on small screens instead of breaking the layout.
+    ============================================
+  */
+  .table-container {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch; /* Smooth scrolling on iOS */
+    max-width: 100%;
+  }
+  table {
+    min-width: 768px; /* Force table to be at least this wide */
+    width: 100%;
+  }
+  th, td {
+    white-space: nowrap; /* Prevent text from wrapping */
+    padding-left: 0.75rem; /* Equivalent to px-3 */
+    padding-right: 0.75rem;
+    padding-top: 0.5rem; /* Equivalent to py-2 */
+    padding-bottom: 0.5rem;
+  }
+  /* ============================================
+  */
+
+  .btn-purple { background-color: #7c3aed; color: white; }
+  .btn-purple:hover { background-color: #6d28d9; }
+  .btn-red { background-color: #dc2626; color: white; }
+  .btn-red:hover { background-color: #b91c1c; }
+  .btn-green { background-color: #16a34a; color: white; }
+  .btn-green:hover { background-color: #15803d; }
+  .btn-gray { background-color: #6b7280; color: white; }
+  .btn-gray:hover { background-color: #4b5563; }
+
+</style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+<!-- 
+  ============================================
+  Main page loader
+  This will hide when the auth check is complete
+  ============================================
+-->
+<div id="loaderContainer">
+  <div class="loader"></div>
+  <p class="mt-4 text-lg font-medium text-gray-700">Loading Admin Panel...</p>
+</div>
+
+<!-- 
+  ============================================
+  Main Admin Content
+  This is hidden by default until the user is 
+  verified as an admin.
+  ============================================
+-->
+<div id="adminContent" class="flex flex-col min-h-screen content-hidden">
+  <header class="bg-purple-700 text-white p-4 text-center font-bold text-xl">
+    SkillLink Admin Management
+  </header>
+
+  <main class="flex-grow max-w-7xl mx-auto p-4 sm:p-6 space-y-8 w-full">
+
+    <!-- Supplier Joining Requests -->
+    <section>
+      <h2 class="text-2xl font-semibold text-purple-700 mb-4">Supplier Joining Requests</h2>
+      <div class="table-container border rounded bg-white shadow">
+        <table class="w-full text-left text-sm">
+          <thead class="bg-purple-100 sticky top-0">
+            <tr>
+              <th class="p-3">Name</th>
+              <th class="p-3">Email</th>
+              <th class="p-3">Phone</th>
+              <th class="p-3">Services Offered</th>
+              <th class="p-3">Hourly Rate ($/hr)</th>
+              <th class="p-3">Status</th>
+              <th class="p-3">Actions</th>
+            </tr>
+          </thead>
+          <tbody id="supplierRequestsTableBody">
+            <tr><td colspan="7" class="p-3 text-center text-gray-500">Loading requests...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Joined Suppliers -->
+    <section>
+      <h2 class="text-2xl font-semibold text-purple-700 mb-4">Joined Suppliers</h2>
+      <div class="table-container border rounded bg-white shadow">
+        <table class="w-full text-left text-sm">
+          <thead class="bg-purple-100 sticky top-0">
+            <tr>
+              <th class="p-3">Name</th>
+              <th class="p-3">Email</th>
+              <th class="p-3">Phone</th>
+              <th class="p-3">Services Offered</th>
+              <th class="p-3">Hourly Rate ($/hr)</th>
+            </tr>
+          </thead>
+          <tbody id="joinedSuppliersTableBody">
+            <tr><td colspan="5" class="p-3 text-center text-gray-500">Loading suppliers...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Customer Booking Requests -->
+    <section>
+      <h2 class="text-2xl font-semibold text-purple-700 mb-4">Customer Booking Requests</h2>
+      <div class="table-container border rounded bg-white shadow">
+        <table class="w-full text-left text-sm">
+          <thead class="bg-purple-100 sticky top-0">
+            <tr>
+              <th class="p-3">Customer Name</th>
+              <th class="p-3">Phone</th>
+              <th class="p-3">Service</th>
+              <th class="p-3">Date & Time</th>
+              <th class="p-3">Status</th>
+              <th class="p-3">Assigned Supplier</th>
+              <th class="p-3">Assign Supplier</th>
+            </tr>
+          </thead>
+          <tbody id="bookingRequestsTableBody">
+            <tr><td colspan="7" class="p-3 text-center text-gray-500">Loading bookings...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- 
+      ============================================
+      Career Applications Section
+      ============================================
+    -->
+    <section>
+      <h2 class="text-2xl font-semibold text-purple-700 mb-4">Career Applications</h2>
+      <div class="table-container border rounded bg-white shadow">
+        <table class="w-full text-left text-sm">
+          <thead class="bg-purple-100 sticky top-0">
+            <tr>
+              <th class="p-3">Name</th>
+              <th class="p-3">Email</th>
+              <th class="p-3">Phone</th>
+              <th class="p-3">Position</th>
+              <th class="p-3">Message</th>
+              <th class="p-3">Resume File</th>
+              <th class="p-3">Actions</th>
+            </tr>
+          </thead>
+          <tbody id="careerApplicationsTableBody">
+            <tr><td colspan="7" class="p-3 text-center text-gray-500">Loading applications...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <footer class="bg-purple-700 text-white p-4 text-center">
+    &copy; 2024 SkillLink. All rights reserved.
+  </footer>
+</div> <!-- End of #adminContent -->
+
+
+<!-- 
+  ============================================================
+  FIREBASE SDK AND NEW JAVASCRIPT LOGIC
+  ============================================================
+-->
+<script type="module">
+  // ---
+  // --- NEW CLEANUP: Importing from our single config file
+  // ---
+  import { auth, db } from './firebase-config.js';
+
+  // Import only the functions we need
+  import { 
+    onAuthStateChanged // Checks who is logged in
+  } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+  import { 
+    doc, 
+    getDoc,   // To read a single document (like the user's role)
+    collection, 
+    onSnapshot, // To listen for real-time changes
+    query, 
+    where, 
+    deleteDoc,
+    updateDoc,
+    setDoc // Added setDoc for the approve function
+  } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+  
+  // ---
+  // --- REDUNDANT CODE REMOVED ---
+  // --- The 20-line firebaseConfig and init lines are gone.
+  // ---
+
+  // --- Make functions globally available for onclick="" ---
+  window.approveSupplier = approveSupplier;
+  window.rejectSupplier = rejectSupplier;
+  window.assignSupplier = assignSupplier;
+  window.deleteApplication = deleteApplication; // For careers
+
+  // --- Get UI Elements ---
+  const loaderContainer = document.getElementById('loaderContainer');
+  const adminContent = document.getElementById('adminContent');
+
+  // ---
+  // --- Security Guard (RBAC Check) ---
+  // ---
+  onAuthStateChanged(auth, async (user) => {
+    try {
+      if (user) {
+        // 1. User is logged in. Now, check if they are an admin.
+        const userDocRef = doc(db, "users", user.uid);
+        const userDoc = await getDoc(userDocRef);
+
+        if (userDoc.exists() && userDoc.data().role === 'admin') {
+          // 2. User is an ADMIN! Load the page.
+          adminContent.classList.remove('content-hidden');
+          
+          // 3. Load all the data for the tables
+          loadSupplierRequests();
+          loadJoinedSuppliers();
+          loadBookingRequests();
+          loadCareerApplications(); // Load the new table data
+
+        } else {
+          // 4. User is just a customer or has no role. Kick them out.
+          console.log("Access Denied. User is not an admin.");
+          window.location.href = './index.html'; // Redirect to homepage
+        }
+      } else {
+        // 5. No user is logged in. Kick them out.
+        console.log("Access Denied. No user logged in.");
+        window.location.href = './login.html'; // Redirect to login page
+      }
+    } catch (error) {
+      // 6. An error happened (e.g., Firestore rules denied access)
+      console.error("Auth check failed:", error);
+      window.location.href = './login.html';
+    } finally {
+      // 7. (FINAL FIX) ALWAYS hide the loader, no matter what.
+      // This ensures it never gets stuck.
+      loaderContainer.style.display = 'none';
+    }
+  });
+
+
+  // --- Data Loading Functions ---
+
+  // 1. Load Supplier Joining Requests
+  function loadSupplierRequests() {
+    const q = query(collection(db, "supplierRequests"), where("status", "==", "Pending"));
+    onSnapshot(q, (querySnapshot) => {
+      const tbody = document.getElementById('supplierRequestsTableBody');
+      tbody.innerHTML = ''; // Clear table
+      if (querySnapshot.empty) {
+        tbody.innerHTML = '<tr><td colspan="7" class="p-3 text-center text-gray-500">No new supplier requests.</td></tr>';
+        return;
+      }
+      querySnapshot.forEach((doc) => {
+        const r = doc.data();
+        // This was the fix from before, ensuring r.services exists
+        const services = r.services && Array.isArray(r.services) ? r.services.join(', ') : 'N/A'; 
+        const tr = document.createElement('tr');
+        tr.className = 'border-b hover:bg-gray-50';
+        tr.innerHTML = `
+          <td class="p-3">${r.firstName} ${r.lastName}</td>
+          <td class="p-3">${r.email}</td>
+          <td class="p-3">${r.phone}</td>
+          <td class="p-3">${services}</td>
+          <td class="p-3">$${r.hourlyRate || 'N/A'}</td>
+          <td class="p-3"><span class="bg-yellow-200 text-yellow-800 px-2 py-1 rounded-full text-xs">${r.status}</span></td>
+          <td class="p-3 space-x-2">
+            <button class="btn-green px-2 py-1 rounded text-xs" onclick="approveSupplier('${doc.id}')">Approve</button>
+            <button class="btn-red px-2 py-1 rounded text-xs" onclick="rejectSupplier('${doc.id}')">Reject</button>
+          </td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }, (error) => {
+      console.error("Error loading supplier requests: ", error);
+      document.getElementById('supplierRequestsTableBody').innerHTML = '<tr><td colspan="7" class="p-3 text-center text-red-500">Error loading requests.</td></tr>';
+    });
+  }
+
+  // 2. Load Joined (Approved) Suppliers
+  function loadJoinedSuppliers() {
+    const q = query(collection(db, "suppliers")); // This is the 'approved' collection
+    onSnapshot(q, (querySnapshot) => {
+      const tbody = document.getElementById('joinedSuppliersTableBody');
+      tbody.innerHTML = '';
+      if (querySnapshot.empty) {
+        tbody.innerHTML = '<tr><td colspan="5" class="p-3 text-center text-gray-500">No joined suppliers.</td></tr>';
+        return;
+      }
+      querySnapshot.forEach((doc) => {
+        const s = doc.data();
+        const services = s.services && Array.isArray(s.services) ? s.services.join(', ') : 'N/A';
+        const tr = document.createElement('tr');
+        tr.className = 'border-b hover:bg-gray-50';
+        tr.innerHTML = `
+          <td class="p-3">${s.firstName} ${s.lastName}</td>
+          <td class="p-3">${s.email}</td>
+          <td class="p-3">${s.phone}</td>
+          <td class="p-3">${services}</td>
+          <td class="p-3">$${s.hourlyRate || 'N/A'}</td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }, (error) => {
+      console.error("Error loading joined suppliers: ", error);
+      document.getElementById('joinedSuppliersTableBody').innerHTML = '<tr><td colspan="5" class="p-3 text-center text-red-500">Error loading suppliers.</td></tr>';
+    });
+  }
+
+  // 3. Load Customer Booking Requests
+  function loadBookingRequests() {
+    // We need both bookings and suppliers (for the dropdown)
+    const bookingsQuery = query(collection(db, "bookings"));
+    const suppliersQuery = query(collection(db, "suppliers"));
+
+    // Listen to suppliers first
+    onSnapshot(suppliersQuery, (supplierSnapshot) => {
+      const suppliers = supplierSnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+      
+      // Now, listen to bookings
+      onSnapshot(bookingsQuery, (bookingSnapshot) => {
+        const tbody = document.getElementById('bookingRequestsTableBody');
+        tbody.innerHTML = '';
+        if (bookingSnapshot.empty) {
+          tbody.innerHTML = '<tr><td colspan="7" class="p-3 text-center text-gray-500">No new booking requests.</td></tr>';
+          return;
+        }
+        
+        bookingSnapshot.forEach((doc) => {
+          const b = doc.data();
+          const bookingId = doc.id;
+          
+          // Create the dropdown options for suppliers
+          let supplierOptions = `<option value="">-- Select --</option>`;
+          suppliers.forEach(s => {
+            supplierOptions += `<option value="${s.email}" ${b.assignedSupplierEmail === s.email ? 'selected' : ''}>${s.firstName} ${s.lastName}</option>`;
+          });
+
+          const tr = document.createElement('tr');
+          tr.className = 'border-b hover:bg-gray-50';
+          tr.innerHTML = `
+            <td class="p-3">${b.customerName || 'N/A'}</td>
+            <td class="p-3">${b.customerContactPhone || 'N/A'}</td>
+            <td class="p-3">${b.serviceType || 'N/A'}</td>
+            <td class="p-3">${b.scheduledTime || 'N/A'}</td>
+            <td class="p-3"><span class="bg-blue-200 text-blue-800 px-2 py-1 rounded-full text-xs">${b.status || 'Pending'}</span></td>
+            <td class="p-3">${b.assignedSupplierName || 'N/A'}</td>
+            <td class="p-3">
+              <select class="border border-gray-300 rounded px-2 py-1 text-sm w-full" onchange="assignSupplier('${bookingId}', this)">
+                ${supplierOptions}
+              </select>
+            </td>
+          `;
+          tbody.appendChild(tr);
+        });
+      }, (error) => {
+        console.error("Error loading bookings: ", error);
+        document.getElementById('bookingRequestsTableBody').innerHTML = '<tr><td colspan="7" class="p-3 text-center text-red-500">Error loading bookings.</td></tr>';
+      });
+    }, (error) => {
+      console.error("Error loading suppliers for dropdown: ", error);
+    });
+  }
+
+  // ---
+  // --- 4. Load Career Applications
+  // ---
+  function loadCareerApplications() {
+    const q = query(collection(db, "careerApplications"), where("status", "==", "Pending"));
+    onSnapshot(q, (querySnapshot) => {
+      const tbody = document.getElementById('careerApplicationsTableBody');
+      tbody.innerHTML = ''; // Clear table
+      if (querySnapshot.empty) {
+        tbody.innerHTML = '<tr><td colspan="7" class="p-3 text-center text-gray-500">No new career applications.</td></tr>';
+        return;
+      }
+      querySnapshot.forEach((doc) => {
+        const app = doc.data();
+        const tr = document.createElement('tr');
+        tr.className = 'border-b hover:bg-gray-50';
+        tr.innerHTML = `
+          <td class="p-3">${app.name}</td>
+          <td class="p-3">${app.email}</td>
+          <td class="p-3">${app.phone || 'N/A'}</td>
+          <td class="p-3">${app.position}</td>
+          <td class="p-3" style="white-space: normal; min-width: 200px;">${app.message}</td>
+          <td class="p-3">${app.resumeFilename || 'N/A'}</td>
+          <td class="p-3">
+            <button class="btn-red px-2 py-1 rounded text-xs" onclick="deleteApplication('${doc.id}')">Delete</button>
+          </td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }, (error) => {
+      console.error("Error loading career applications: ", error);
+      document.getElementById('careerApplicationsTableBody').innerHTML = '<tr><td colspan="7" class="p-3 text-center text-red-500">Error loading applications.</td></tr>';
+    });
+  }
+
+
+  // --- Action Functions ---
+
+  async function approveSupplier(requestId) {
+    console.log("Approving supplier:", requestId);
+    try {
+      // 1. Get the request document
+      const requestDocRef = doc(db, "supplierRequests", requestId);
+      const requestDoc = await getDoc(requestDocRef);
+      if (!requestDoc.exists()) {
+        console.error("Request document not found!");
+        return;
+      }
+      
+      const supplierData = requestDoc.data();
+      
+      // 2. Change status to 'Approved'
+      supplierData.status = 'Approved';
+      supplierData.approvedAt = new Date(); // Add an approval timestamp
+
+      // 3. Add this data to the 'suppliers' collection
+      // We use the email as the ID for the new 'suppliers' doc
+      const supplierDocRef = doc(db, "suppliers", supplierData.email);
+      await setDoc(supplierDocRef, supplierData);
+      
+      // 4. Delete the original request from 'supplierRequests'
+      await deleteDoc(requestDocRef);
+
+      console.log(`Supplier ${supplierData.firstName} approved and moved.`);
+
+    } catch (error) {
+      console.error("Error approving supplier: ", error);
+    }
+  }
+
+  async function rejectSupplier(requestId) {
+    console.log("Rejecting supplier:", requestId);
+    try {
+      const requestDocRef = doc(db, "supplierRequests", requestId);
+      await deleteDoc(requestDocRef);
+      console.log("Supplier request rejected and deleted.");
+    } catch (error) {
+      console.error("Error rejecting supplier: ", error);
+    }
+  }
+
+  async function assignSupplier(bookingId, selectElement) {
+    const supplierEmail = selectElement.value;
+    const supplierName = selectElement.options[selectElement.selectedIndex].text;
+    
+    console.log(`Assigning booking ${bookingId} to ${supplierName} (${supplierEmail})`);
+
+    const bookingDocRef = doc(db, "bookings", bookingId);
+
+    try {
+      if (supplierEmail === "") {
+        // Un-assigning
+        await updateDoc(bookingDocRef, {
+          assignedSupplierEmail: null,
+          assignedSupplierName: null,
+          status: "Pending"
+        });
+        console.log("Booking un-assigned.");
+      } else {
+        // Assigning
+        await updateDoc(bookingDocRef, {
+          assignedSupplierEmail: supplierEmail,
+          assignedSupplierName: supplierName,
+          status: "Assigned"
+        });
+        console.log("Booking assigned successfully.");
+      }
+    } catch (error) {
+      console.error("Error assigning supplier: ", error);
+    }
+  }
+
+  // --- Delete Career Application ---
+  async function deleteApplication(applicationId) {
+    console.log("Deleting application:", applicationId);
+    try {
+      const appDocRef = doc(db, "careerApplications", applicationId);
+      await deleteDoc(appDocRef);
+      console.log("Application deleted.");
+    } catch (error) {
+      console.error("Error deleting application: ", error);
+    }
+  }
+
+</script>
+</body>
+</html>

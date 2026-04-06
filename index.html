@@ -1,0 +1,649 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SkillLink - On-Demand Professional Services</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            scroll-behavior: smooth;
+        }
+        .gradient-bg {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+        .service-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1);
+        }
+        .app-preview {
+            border-radius: 24px;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+        }
+        /* Mobile Nav Specific Styles */
+        .mobile-menu {
+            display: none;
+        }
+        .mobile-menu.active {
+            display: block;
+        }
+    </style>
+</head>
+<body class="bg-gray-50">
+    <!-- Navigation -->
+    <nav class="bg-white shadow-lg fixed w-full z-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between h-16">
+                <div class="flex items-center">
+                    <div class="flex-shrink-0 flex items-center">
+                        <span class="text-2xl font-bold text-purple-600">SkillLink</span>
+                    </div>
+                    <div class="hidden md:ml-6 md:flex md:space-x-8">
+                        <a href="#services" class="text-gray-700 hover:text-purple-600 px-3 py-2 text-sm font-medium">Services</a>
+                        <a href="#how-it-works" class="text-gray-700 hover:text-purple-600 px-3 py-2 text-sm font-medium">How It Works</a>
+                        <a href="#features" class="text-gray-700 hover:text-purple-600 px-3 py-2 text-sm font-medium">Features</a>
+                        <a href="#testimonials" class="text-gray-700 hover:text-purple-600 px-3 py-2 text-sm font-medium">Testimonials</a>
+                        
+                        <!-- 
+                          NEW: Admin Dashboard Link (Desktop) - Hidden by default 
+                        -->
+                        <a id="adminDashboardLink" href="admin.html" class="hidden text-red-600 hover:text-red-800 px-3 py-2 text-sm font-bold">
+                            Admin Panel
+                        </a>
+                    </div>
+                </div>
+                <div class="flex items-center space-x-4">
+                    <a href="supplier.html" class="hidden md:block text-gray-700 hover:text-purple-600 px-3 py-2 text-sm font-medium">Become a Provider</a>
+                    
+                    <a id="logInLogOutLink" href="login.html" class="hidden md:block bg-purple-600 text-white px-4 py-2 rounded-lg hover:bg-purple-700 transition duration-200">
+                      LogIn
+                    </a>
+                    
+                    <!-- Mobile menu button -->
+                    <button id="mobileMenuButton" class="md:hidden inline-flex items-center justify-center p-2 rounded-md text-gray-400 hover:text-white hover:bg-purple-600 focus:outline-none focus:ring-2 focus:ring-inset focus:ring-white" aria-expanded="false">
+                        <span class="sr-only">Open main menu</span>
+                        <svg class="block h-6 w-6" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
+                        </svg>
+                        <svg class="hidden h-6 w-6" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+                        </svg>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Mobile menu, show/hide based on menu state. -->
+        <div class="md:hidden mobile-menu" id="mobile-menu">
+            <div class="px-2 pt-2 pb-3 space-y-1 sm:px-3">
+                <a href="#services" class="text-gray-700 hover:bg-purple-600 hover:text-white block px-3 py-2 rounded-md text-base font-medium">Services</a>
+                <a href="#how-it-works" class="text-gray-700 hover:bg-purple-600 hover:text-white block px-3 py-2 rounded-md text-base font-medium">How It Works</a>
+                <a href="#features" class="text-gray-700 hover:bg-purple-600 hover:text-white block px-3 py-2 rounded-md text-base font-medium">Features</a>
+                <a href="#testimonials" class="text-gray-700 hover:bg-purple-600 hover:text-white block px-3 py-2 rounded-md text-base font-medium">Testimonials</a>
+                
+                <!-- 
+                  ============================================
+                  NEW: Admin Dashboard Link (Mobile Sidebar) - Hidden by default
+                  ============================================
+                -->
+                <a id="mobileAdminLink" href="admin.html" class="hidden text-red-600 font-bold block px-3 py-2 rounded-md text-base bg-red-50">
+                    Admin Panel
+                </a>
+
+                <a href="supplier.html" class="text-gray-700 hover:bg-purple-600 hover:text-white block px-3 py-2 rounded-md text-base font-medium">Become a Provider</a>
+                
+                <a id="mobileLogInLogOutLink" href="login.html" class="bg-purple-600 text-white block px-3 py-2 rounded-md text-base font-medium mt-2">
+                  LogIn
+                </a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="gradient-bg pt-24 pb-20">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid md:grid-cols-2 gap-12 items-center">
+                <div>
+                    <h1 class="text-4xl md:text-5xl font-bold text-white mb-6">
+                        Professional Services at Your Doorstep
+                    </h1>
+                    <p class="text-xl text-purple-100 mb-8">
+                        Book trusted professionals for home services, repairs, and maintenance. Fast, reliable, and hassle-free.
+                    </p>
+                    <div class="flex flex-col sm:flex-row space-y-4 sm:space-y-0 sm:space-x-4">
+                        <a href="booking.html"> <button class="bg-white text-purple-600 px-8 py-3 rounded-lg font-semibold hover:bg-gray-50 transition duration-200">
+                            Book a Service
+                        </button></a>
+                        <button class="border-2 border-white text-white px-8 py-3 rounded-lg font-semibold hover:bg-white hover:text-purple-600 transition duration-200" onclick="alert('Learn more about SkillLink!')">
+                            Learn More
+                        </button>
+                    </div>
+                </div>
+                <div class="relative">
+                    <div class="app-preview bg-white p-6">
+                        <img src="https://storage.googleapis.com/workspace-0f70711f-8b4e-4d94-86f1-2a93ccde5887/image/62a7ef93-1755-4a3e-aea0-35cd2b971e15.png" alt="SkillLink mobile app interface showing service booking screen with professional categories and real-time tracking" class="w-full h-auto rounded-xl" onerror="this.style.display='none'; this.parentElement.innerHTML='<div class=\'bg-gray-200 h-96 rounded-xl flex items-center justify-center\'><p class=\'text-gray-600\'>App Preview</p></div>'">
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Services Section -->
+    <section id="services" class="py-20 bg-white">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-16">
+                <h2 class="text-3xl font-bold text-gray-900 mb-4">Our Services</h2>
+                <p class="text-xl text-gray-600">Professional services for every need</p>
+            </div>
+            
+            <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
+                <!-- Service Cards -->
+                <div class="service-card bg-white rounded-xl p-6 shadow-md hover:shadow-xl transition-all duration-300">
+                    <div class="w-16 h-16 bg-blue-100 rounded-lg flex items-center justify-center mb-4">
+                        <span class="text-2xl">🔧</span>
+                    </div>
+                    <h3 class="text-xl font-semibold text-gray-900 mb-3">Plumbing</h3>
+                    <p class="text-gray-600 mb-4">Expert plumbers for leaks, installations, and repairs</p>
+                    <span class="text-purple-600 font-semibold">Starting at $49</span>
+                </div>
+
+                <div class="service-card bg-white rounded-xl p-6 shadow-md hover:shadow-xl transition-all duration-300">
+                    <div class="w-16 h-16 bg-green-100 rounded-lg flex items-center justify-center mb-4">
+                        <span class="text-2xl">⚡</span>
+                    </div>
+                    <h3 class="text-xl font-semibold text-gray-900 mb-3">Electrical</h3>
+                    <p class="text-gray-600 mb-4">Certified electricians for all your electrical needs</p>
+                    <span class="text-purple-600 font-semibold">Starting at $59</span>
+                </div>
+
+                <div class="service-card bg-white rounded-xl p-6 shadow-md hover:shadow-xl transition-all duration-300">
+                    <div class="w-16 h-16 bg-yellow-100 rounded-lg flex items-center justify-center mb-4">
+                        <span class="text-2xl">🎨</span>
+                    </div>
+                    <h3 class="text-xl font-semibold text-gray-900 mb-3">Painting</h3>
+                    <p class="text-gray-600 mb-4">Professional painters for interior and exterior projects</p>
+                    <span class="text-purple-600 font-semibold">Starting at $199</span>
+                </div>
+
+                <div class="service-card bg-white rounded-xl p-6 shadow-md hover:shadow-xl transition-all duration-300">
+                    <div class="w-16 h-16 bg-red-100 rounded-lg flex items-center justify-center mb-4">
+                        <span class="text-2xl">❄️</span>
+                    </div>
+                    <h3 class="text-xl font-semibold text-gray-900 mb-3">AC Repair</h3>
+                    <p class="text-gray-600 mb-4">HVAC specialists for maintenance and repairs</p>
+                    <span class="text-purple-600 font-semibold">Starting at $79</span>
+                </div>
+
+                <div class="service-card bg-white rounded-xl p-6 shadow-md hover:shadow-xl transition-all duration-300">
+                    <div class="w-16 h-16 bg-purple-100 rounded-lg flex items-center justify-center mb-4">
+                        <span class="text-2xl">🛠️</span>
+                    </div>
+                    <h3 class="text-xl font-semibold text-gray-900 mb-3">Carpentry</h3>
+                    <p class="text-gray-600 mb-4">Skilled carpenters for furniture and installations</p>
+                    <span class="text-purple-600 font-semibold">Starting at $89</span>
+                </div>
+
+                <div class="service-card bg-white rounded-xl p-6 shadow-md hover:shadow-xl transition-all duration-300">
+                    <div class="w-16 h-16 bg-pink-100 rounded-lg flex items-center justify-center mb-4">
+                        <span class="text-2xl">🧹</span>
+                    </div>
+                    <h3 class="text-xl font-semibold text-gray-900 mb-3">Cleaning</h3>
+                    <p class="text-gray-600 mb-4">Professional cleaning services for homes and offices</p>
+                    <span class="text-purple-600 font-semibold">Starting at $99</span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- How It Works Section -->
+    <section id="how-it-works" class="py-20 bg-gray-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-16">
+                <h2 class="text-3xl font-bold text-gray-900 mb-4">How SkillLink Works</h2>
+                <p class="text-xl text-gray-600">Simple steps to get your services done</p>
+            </div>
+
+            <div class="grid md:grid-cols-3 gap-8">
+                <div class="text-center">
+                    <div class="w-20 h-20 bg-purple-100 rounded-full flex items-center justify-center mx-auto mb-6">
+                        <span class="text-3xl text-purple-600">1</span>
+                    </div>
+                    <h3 class="text-xl font-semibold mb-4">Book a Service</h3>
+                    <p class="text-gray-600">Choose from 50+ services, select time slot, and make payment</p>
+                </div>
+
+                <div class="text-center">
+                    <div class="w-20 h-20 bg-purple-100 rounded-full flex items-center justify-center mx-auto mb-6">
+                        <span class="text-3xl text-purple-600">2</span>
+                    </div>
+                    <h3 class="text-xl font-semibold mb-4">Track in Real-Time</h3>
+                    <p class="text-gray-600">Get real-time updates and track your professional's arrival</p>
+                </div>
+
+                <div class="text-center">
+                    <div class="w-20 h-20 bg-purple-100 rounded-full flex items-center justify-center mx-auto mb-6">
+                        <span class="text-3xl text-purple-600">3</span>
+                    </div>
+                    <h3 class="text-xl font-semibold mb-4">Get Job Done</h3>
+                    <p class="text-gray-600">Professional service with quality guarantee and support</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Features Section -->
+    <section id="features" class="py-20 bg-white">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-16">
+                <h2 class="text-3xl font-bold text-gray-900 mb-4">Platform Features</h2>
+                <p class="text-xl text-gray-600">Designed for both customers and service providers</p>
+            </div>
+
+            <div class="grid md:grid-cols-2 gap-12">
+                <!-- Customer App Features -->
+                <div>
+                    <h3 class="text-2xl font-semibold mb-8 text-purple-600">Customer App</h3>
+                    <div class="space-y-6">
+                        <div class="flex items-start">
+                            <div class="w-12 h-12 bg-green-100 rounded-lg flex items-center justify-center mr-4">
+                                <span class="text-xl">📱</span>
+                            </div>
+                            <div>
+                                <h4 class="text-lg font-semibold mb-2">Easy Booking</h4>
+                                <p class="text-gray-600">Book services in less than 60 seconds with our intuitive interface</p>
+                            </div>
+                        </div>
+
+                        <div class="flex items-start">
+                            <div class="w-12 h-12 bg-blue-100 rounded-lg flex items-center justify-center mr-4">
+                                <span class="text-xl">📍</span>
+                            </div>
+                            <div>
+                                <h4 class="text-lg font-semibold mb-2">Real-time Tracking</h4>
+                                <p class="text-gray-600">Track your service provider's location and estimated arrival time</p>
+                            </div>
+                        </div>
+
+                        <div class="flex items-start">
+                            <div class="w-12 h-12 bg-yellow-100 rounded-lg flex items-center justify-center mr-4">
+                                <span class="text-xl">💳</span>
+                            </div>
+                            <div>
+                                <h4 class="text-lg font-semibold mb-2">Secure Payments</h4>
+                                <p class="text-gray-600">Multiple payment options with 100% secure transactions</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Provider App Features -->
+                <div>
+                    <h3 class="text-2xl font-semibold mb-8 text-purple-600">Provider App</h3>
+                    <div class="space-y-6">
+                        <div class="flex items-start">
+                            <div class="w-12 h-12 bg-purple-100 rounded-lg flex items-center justify-center mr-4">
+                                <span class="text-xl">🔔</span>
+                            </div>
+                            <div>
+                                <h4 class="text-lg font-semibold mb-2">Smart Job Matching</h4>
+                                <p class="text-gray-600">Get matched with relevant jobs based on your skills and location</p>
+                            </div>
+                        </div>
+
+                        <div class="flex items-start">
+                            <div class="w-12 h-12 bg-red-100 rounded-lg flex items-center justify-center mr-4">
+                                <span class="text-xl">📊</span>
+                            </div>
+                            <div>
+                                <h4 class="text-lg font-semibold mb-2">Earnings Dashboard</h4>
+                                <p class="text-gray-600">Track your earnings, ratings, and performance metrics</p>
+                            </div>
+                        </div>
+
+                        <div class="flex items-start">
+                            <div class="w-12 h-12 bg-green-100 rounded-lg flex items-center justify-center mr-4">
+                                <span class="text-xl">📅</span>
+                            </div>
+                            <div>
+                                <h4 class="text-lg font-semibold mb-2">Schedule Management</h4>
+                                <p class="text-gray-600">Manage your availability and appointments efficiently</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Testimonials Section -->
+    <section id="testimonials" class="py-20 bg-gray-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-16">
+                <h2 class="text-3xl font-bold text-gray-900 mb-4">What Our Users Say</h2>
+                <p class="text-xl text-gray-600">Trusted by thousands of customers and service providers</p>
+            </div>
+
+            <div class="grid md:grid-cols-3 gap-8" id="testimonials-container">
+                <!-- Testimonial Cards will be dynamically loaded or cycled -->
+                <div class="bg-white p-6 rounded-xl shadow-md testimonial-card">
+                    <div class="flex items-center mb-4">
+                        <div class="w-12 h-12 bg-gray-300 rounded-full mr-4 flex items-center justify-center text-white font-bold">S</div>
+                        <div>
+                            <h4 class="font-semibold">SONY</h4>
+                            <p class="text-gray-600 text-sm">Customer</p>
+                        </div>
+                    </div>
+                    <p class="text-gray-700">"The plumber arrived on time and fixed my leak in minutes. Professional service and fair pricing!"</p>
+                    <div class="flex mt-4">
+                        <span class="text-yellow-400">⭐</span>
+                        <span class="text-yellow-400">⭐</span>
+                        <span class="text-yellow-400">⭐</span>
+                        <span class="text-yellow-400">⭐</span>
+                        <span class="text-yellow-400">⭐</span>
+                    </div>
+                </div>
+
+                <div class="bg-white p-6 rounded-xl shadow-md testimonial-card">
+                    <div class="flex items-center mb-4">
+                        <div class="w-12 h-12 bg-gray-300 rounded-full mr-4 flex items-center justify-center text-white font-bold">K</div>
+                        <div>
+                            <h4 class="font-semibold">KASIM</h4>
+                            <p class="text-gray-600 text-sm">Service Provider</p>
+                        </div>
+                    </div>
+                    <p class="text-gray-700">"SkillLink has transformed my business. Consistent work, good pay, and amazing support team!"</p>
+                    <div class="flex mt-4">
+                        <span class="text-yellow-400">⭐</span>
+                        <span class="text-yellow-400">⭐</span>
+                        <span class="text-yellow-400">⭐</span>
+                        <span class="text-yellow-400">⭐</span>
+                        <span class="text-yellow-400">⭐</span>
+                    </div>
+                </div>
+
+                <div class="bg-white p-6 rounded-xl shadow-md testimonial-card">
+                    <div class="flex items-center mb-4">
+                        <div class="w-12 h-12 bg-gray-300 rounded-full mr-4 flex items-center justify-center text-white font-bold">M</div>
+                        <div>
+                            <h4 class="font-semibold">MD KAIF</h4>
+                            <p class="text-gray-600 text-sm">service provider</p>
+                        </div>
+                    </div>
+                    <p class="text-gray-700">"I use SkillLink for all my home maintenance needs. Reliable professionals and great customer service!"</p>
+                    <div class="flex mt-4">
+                        <span class="text-yellow-400">⭐</span>
+                        <span class="text-yellow-400">⭐</span>
+                        <span class="text-yellow-400">⭐</span>
+                        <span class="text-yellow-400">⭐</span>
+                        <span class="text-yellow-400">⭐</span>
+                    </div>
+                </div>
+                <div class="bg-white p-6 rounded-xl shadow-md testimonial-card">
+                    <div class="flex items-center mb-4">
+                        <div class="w-12 h-12 bg-gray-300 rounded-full mr-4 flex items-center justify-center text-white font-bold">M</div>
+                        <div>
+                            <h4 class="font-semibold">mohd maaz ansari</h4>
+                            <p class="text-gray-600 text-sm">service provider</p>
+                        </div>
+                    </div>
+                    <p class="text-gray-700">"SkillLink helped me find reliable cleaning services quickly. Highly recommend their platform!"</p>
+                    <div class="flex mt-4">
+                        <span class="text-yellow-400">⭐</span>
+                        <span class="text-yellow-400">⭐</span>
+                        <span class="text-yellow-400">⭐</span>
+                        <span class="text-yellow-400">⭐</span>
+                        <span class="text-yellow-400">⭐</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- CTA Section -->
+    <section class="py-20 gradient-bg">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+            <h2 class="text-3xl md:text-4xl font-bold text-white mb-6">
+                Ready to Get Started?
+            </h2>
+            <p class="text-xl text-purple-100 mb-8">
+                Join thousands of satisfied customers and service providers
+            </p>
+            <div class="flex flex-col sm:flex-row justify-center space-y-4 sm:space-y-0 sm:space-x-6">
+                <button class="bg-white text-purple-600 px-8 py-3 rounded-lg font-semibold hover:bg-gray-50 transition duration-200" onclick="alert('Customer App coming soon!')">
+                    Download Customer App
+                </button>
+               <a href="supplier.html"> <button class="border-2 border-white text-white px-8 py-3 rounded-lg font-semibold hover:bg-white hover:text-purple-600 transition duration-200">
+                    Become a Provider
+                </button></a>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="bg-gray-900 text-white py-12">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid md:grid-cols-4 gap-8">
+                <div>
+                    <h3 class="text-xl font-bold mb-4">SkillLink</h3>
+                    <p class="text-gray-400">Connecting skilled professionals with customers who need quality services.</p>
+                </div>
+                <div>
+                    <h4 class="font-semibold mb-4">For Customers</h4>
+                    <ul class="space-y-2">
+                        <li><a href="booking.html" class="text-gray-400 hover:text-white">Book a Service</a></li>
+                        <li><a href="#" class="text-gray-400 hover:text-white" onclick="alert('Pricing details coming soon!')">Pricing</a></li>
+                        <li><a href="#" class="text-gray-400 hover:text-white" onclick="alert('Support contact details coming soon!')">Support</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h4 class="font-semibold mb-4">For Providers</h4>
+                    <ul class="space-y-2">
+                        <li><a href="supplier.html" class="text-gray-400 hover:text-white">Join as Provider</a></li>
+                        <li><a href="#" class="text-gray-400 hover:text-white" onclick="alert('Earnings information coming soon!')">Earnings</a></li>
+                        <li><a href="#" class="text-gray-400 hover:text-white" onclick="alert('Provider resources coming soon!')">Resources</a></li>
+                        <li><a href="supplierpannel.html" class="text-gray-400 hover:text-white">Supplier Dashboard</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h4 class="font-semibold mb-4">Company</h4>
+                    <ul class="space-y-2">
+                        <li><a href="#" class="text-gray-400 hover:text-white" onclick="alert('About Us information coming soon!')">About Us</a></li>
+                        <li><a href="#" class="text-gray-400 hover:text-white" onclick="alert('Career opportunities coming soon!')">Careers</a></li>
+                        <li><a href="#" class="text-gray-400 hover:text-white" onclick="alert('Contact information coming soon!')">Contact</a></li>
+                    </ul>
+                </div>
+            </div>
+            <div class="border-t border-gray-800 mt-8 pt-8 text-center text-gray-400">
+                <p>© 2024 SkillLink. All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // Simple JavaScript for interactive elements
+        document.addEventListener('DOMContentLoaded', function() {
+            // Smooth scrolling for navigation links
+            document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+                anchor.addEventListener('click', function (e) {
+                    e.preventDefault();
+                    const target = document.querySelector(this.getAttribute('href'));
+                    if (target) {
+                        target.scrollIntoView({
+                            behavior: 'smooth',
+                            block: 'start'
+                        });
+                    }
+                    // Close mobile menu after clicking a link
+                    const mobileMenu = document.getElementById('mobile-menu');
+                    if (mobileMenu.classList.contains('active')) {
+                        mobileMenu.classList.remove('active');
+                    }
+                });
+            });
+
+            // Add animation to service cards on scroll
+            const observerOptions = {
+                threshold: 0.1,
+                rootMargin: '0px 0px -50px 0px'
+            };
+
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.style.opacity = '1';
+                        entry.target.style.transform = 'translateY(0)';
+                    }
+                });
+            }, observerOptions);
+
+            // Observe service cards
+            document.querySelectorAll('.service-card').forEach(card => {
+                card.style.opacity = '0';
+                card.style.transform = 'translateY(20px)';
+                card.style.transition = 'opacity 0.6s ease, transform 0.6s ease';
+                observer.observe(card);
+            });
+
+            // Mobile menu toggle
+            const mobileMenuButton = document.getElementById('mobileMenuButton');
+            const mobileMenu = document.getElementById('mobile-menu');
+
+            mobileMenuButton.addEventListener('click', () => {
+                mobileMenu.classList.toggle('active');
+            });
+
+            // Dynamic Testimonials (Example - can be expanded with more data)
+            const testimonials = [
+                { name: "SONY", type: "Customer", quote: "The plumber arrived on time and fixed my leak in minutes. Professional service and fair pricing!" },
+                { name: "KASIM", type: "Service Provider", quote: "SkillLink has transformed my business. Consistent work, good pay, and amazing support team!" },
+                { name: "MD KAIF", type: "Service Provider", quote: "I use SkillLink for all my home maintenance needs. Reliable professionals and great customer service!" },
+                { name: "mohd maaz ansari", type: "Service Provider", quote: "SkillLink helped me find reliable cleaning services quickly. Highly recommend their platform!" },
+                { name: "Emily Chen", type: "Customer", quote: "Booking an electrician was so easy! The app is user-friendly and the service was top-notch." }
+            ];
+
+            const testimonialsContainer = document.getElementById('testimonials-container');
+            let currentTestimonialIndex = 0;
+
+            function displayTestimonials() {
+                testimonialsContainer.innerHTML = ''; // Clear existing testimonials
+
+                // Display up to 3 testimonials at a time
+                for (let i = 0; i < 3; i++) {
+                    const testimonialIndex = (currentTestimonialIndex + i) % testimonials.length;
+                    const testimonial = testimonials[testimonialIndex];
+
+                    const testimonialCard = `
+                        <div class="bg-white p-6 rounded-xl shadow-md testimonial-card">
+                            <div class="flex items-center mb-4">
+                                <div class="w-12 h-12 bg-gray-300 rounded-full mr-4 flex items-center justify-center text-white font-bold">${testimonial.name.charAt(0)}</div>
+                                <div>
+                                    <h4 class="font-semibold">${testimonial.name}</h4>
+                                    <p class="text-gray-600 text-sm">${testimonial.type}</p>
+                                </div>
+                            </div>
+                            <p class="text-gray-700">"${testimonial.quote}"</p>
+                            <div class="flex mt-4">
+                                <span class="text-yellow-400">⭐</span>
+                                <span class="text-yellow-400">⭐</span>
+                                <span class="text-yellow-400">⭐</span>
+                                <span class="text-yellow-400">⭐</span>
+                                <span class="text-yellow-400">⭐</span>
+                            </div>
+                        </div>
+                    `;
+                    testimonialsContainer.innerHTML += testimonialCard;
+                }
+            }
+
+            // Initial display
+            displayTestimonials();
+
+            // Cycle testimonials every 5 seconds (optional)
+            setInterval(() => {
+                currentTestimonialIndex = (currentTestimonialIndex + 1) % testimonials.length;
+                displayTestimonials();
+            }, 5000);
+        });
+    </script>
+    
+    <!-- 
+      ============================================================
+      FIREBASE SDK AND NEW JAVASCRIPT LOGIC
+      ============================================================
+    -->
+    <script type="module">
+        // Import our shared auth instance
+        import { auth, db } from './firebase-config.js';
+        
+        // Import only the *functions* this page needs
+        import { onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { doc, getDoc } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        const logInLogOutLink = document.getElementById('logInLogOutLink');
+        const mobileLogInLogOutLink = document.getElementById('mobileLogInLogOutLink');
+        const adminDashboardLink = document.getElementById('adminDashboardLink');
+        const mobileAdminLink = document.getElementById('mobileAdminLink');
+
+        onAuthStateChanged(auth, async (user) => {
+            if (user) {
+                // --- User is LOGGED IN ---
+                
+                // 1. Update Login/Logout buttons
+                [logInLogOutLink, mobileLogInLogOutLink].forEach(link => {
+                    link.textContent = 'Log Out';
+                    link.href = '#'; // Make it a dead link
+                    link.classList.remove('bg-purple-600', 'hover:bg-purple-700');
+                    link.classList.add('bg-red-600', 'hover:bg-red-700'); // Make it red
+                    link.onclick = handleLogOut; // Add click handler
+                });
+
+                // 2. CHECK FOR ADMIN ROLE
+                // We fetch the user's document from Firestore to see if role == 'admin'
+                try {
+                    const userDocRef = doc(db, "users", user.uid);
+                    const userDoc = await getDoc(userDocRef);
+                    
+                    if (userDoc.exists() && userDoc.data().role === 'admin') {
+                        // User IS an admin -> Show the dashboard link!
+                        if (adminDashboardLink) adminDashboardLink.classList.remove('hidden');
+                        if (mobileAdminLink) mobileAdminLink.classList.remove('hidden');
+                    }
+                } catch (e) {
+                    console.log("Error checking admin status:", e);
+                }
+
+            } else {
+                // --- User is LOGGED OUT ---
+                
+                // 1. Reset Login buttons
+                [logInLogOutLink, mobileLogInLogOutLink].forEach(link => {
+                    link.textContent = 'LogIn';
+                    link.href = 'login.html';
+                    link.classList.add('bg-purple-600', 'hover:bg-purple-700');
+                    link.classList.remove('bg-red-600', 'hover:bg-red-700');
+                    link.onclick = null; // Remove click handler
+                });
+
+                // 2. Hide Admin links
+                if (adminDashboardLink) adminDashboardLink.classList.add('hidden');
+                if (mobileAdminLink) mobileAdminLink.classList.add('hidden');
+            }
+        });
+
+        // This function handles the sign out
+        async function handleLogOut(e) {
+            e.preventDefault(); // Prevent the link from firing
+            try {
+                await signOut(auth);
+                // Auth state listener will automatically catch this and update the buttons
+                console.log('User signed out');
+                window.location.reload(); // Reload the page to confirm
+            } catch (error) {
+                console.error("Sign out error", error);
+            }
+        }
+    </script>
+</body>
+</html>

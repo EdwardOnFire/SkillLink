@@ -1,0 +1,878 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Book a Service - SkillLink</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            scroll-behavior: smooth;
+        }
+        .gradient-bg {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+        .step-indicator {
+            width: 35px;
+            height: 35px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+            font-size: 14px;
+            transition: all 0.3s ease;
+            background: #e5e7eb; /* Default gray */
+            color: #6b7280; /* Default text color */
+        }
+        .step-indicator.active {
+            background: #667eea;
+            color: white;
+        }
+        .step-indicator.completed {
+            background: #10b981;
+            color: white;
+        }
+        .form-step {
+            display: none;
+        }
+        .form-step.active {
+            display: block;
+            animation: fadeIn 0.5s ease;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .service-card {
+            transition: all 0.3s ease;
+            cursor: pointer;
+            border: 2px solid #e5e7eb; /* Default border */
+        }
+        .service-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1);
+        }
+        .service-card.selected {
+            border-color: #667eea;
+            background: #f0f4ff;
+        }
+        .time-slot {
+            transition: all 0.3s ease;
+            cursor: pointer;
+            border: 1px solid #d1d5db; /* Default border */
+        }
+        .time-slot:hover {
+            background: #eef2ff; /* Light purple on hover */
+        }
+        .time-slot.selected {
+            background: #667eea;
+            color: white;
+            border-color: #667eea;
+        }
+        .date-cell {
+            padding: 8px;
+            text-align: center;
+            cursor: pointer;
+            border-radius: 4px;
+            transition: all 0.2s ease;
+        }
+        .date-cell:hover:not(.text-gray-400):not(.selected-date) {
+            background-color: #eef2ff;
+        }
+        .date-cell.selected-date {
+            background-color: #667eea;
+            color: white;
+            font-weight: 600;
+        }
+        .date-cell.text-gray-400 {
+            cursor: not-allowed;
+        }
+        .input-error {
+            border-color: #ef4444 !important; /* Red border for errors */
+        }
+        .error-message {
+            color: #ef4444;
+            font-size: 0.875rem; /* text-sm */
+            margin-top: 0.25rem; /* mt-1 */
+        }
+        /* Loading spinner for submit button */
+        .spinner {
+            border: 2px solid #f3f3f3;
+            border-top: 2px solid #10b981; /* Green to match button */
+            border-radius: 50%;
+            width: 16px;
+            height: 16px;
+            animation: spin 1s linear infinite;
+            display: inline-block;
+            margin-right: 8px;
+        }
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body class="bg-gray-50 min-h-screen">
+    <!-- Navigation -->
+    <nav class="bg-white shadow-sm">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between h-16">
+                <div class="flex items-center">
+                    <div class="flex-shrink-0 flex items-center">
+                        <span class="text-2xl font-bold text-purple-600">SkillLink</span>
+                    </div>
+                </div>
+                <div class="flex items-center">
+                    <a href="./index.html" class="text-gray-700 hover:text-purple-600 px-3 py-2 text-sm font-medium">
+                        Back to Home
+                    </a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <!-- Progress Steps -->
+        <div class="mb-8">
+            <div class="flex justify-between items-center mb-6">
+                <div class="text-center">
+                    <div class="step-indicator active" id="step-1-indicator">1</div>
+                    <p class="text-xs mt-1 text-gray-600">Service</p>
+                </div>
+                <div class="h-1 bg-gray-200 flex-1 mx-2"></div>
+                <div class="text-center">
+                    <div class="step-indicator" id="step-2-indicator">2</div>
+                    <p class="text-xs mt-1 text-gray-600">Time</p>
+                </div>
+                <div class="h-1 bg-gray-200 flex-1 mx-2"></div>
+                <div class="text-center">
+                    <div class="step-indicator" id="step-3-indicator">3</div>
+                    <p class="text-xs mt-1 text-gray-600">Details</p>
+                </div>
+                <div class="h-1 bg-gray-200 flex-1 mx-2"></div>
+                <div class="text-center">
+                    <div class="step-indicator" id="step-4-indicator">4</div>
+                    <p class="text-xs mt-1 text-gray-600">Confirm</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Booking Container -->
+        <div class="bg-white rounded-xl shadow-lg p-6">
+            <!-- Step 1: Service Selection -->
+            <div class="form-step active" id="step-1">
+                <h2 class="text-2xl font-bold text-gray-900 mb-6">What service do you need?</h2>
+                
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-8" id="serviceSelectionContainer">
+                    <!-- Plumbing -->
+                    <div class="service-card border-2 border-gray-200 rounded-xl p-6" data-service="Plumbing" data-price="49" onclick="selectService(this)">
+                        <div class="flex items-center mb-4">
+                            <div class="w-12 h-12 bg-blue-100 rounded-lg flex items-center justify-center mr-4">
+                                <i class="fas fa-faucet text-blue-600 text-xl"></i>
+                            </div>
+                            <div>
+                                <h3 class="font-semibold text-gray-900">Plumbing</h3>
+                                <p class="text-sm text-gray-600">Starting at $49</p>
+                            </div>
+                        </div>
+                        <p class="text-sm text-gray-600">Leaks, installations, repairs, and maintenance</p>
+                    </div>
+
+                    <!-- Electrical -->
+                    <div class="service-card border-2 border-gray-200 rounded-xl p-6" data-service="Electrical" data-price="59" onclick="selectService(this)">
+                        <div class="flex items-center mb-4">
+                            <div class="w-12 h-12 bg-yellow-100 rounded-lg flex items-center justify-center mr-4">
+                                <i class="fas fa-bolt text-yellow-600 text-xl"></i>
+                            </div>
+                            <div>
+                                <h3 class="font-semibold text-gray-900">Electrical</h3>
+                                <p class="text-sm text-gray-600">Starting at $59</p>
+                            </div>
+                        </div>
+                        <p class="text-sm text-gray-600">Wiring, outlets, switches, and electrical repairs</p>
+                    </div>
+
+                    <!-- Painting -->
+                    <div class="service-card border-2 border-gray-200 rounded-xl p-6" data-service="Painting" data-price="199" onclick="selectService(this)">
+                        <div class="flex items-center mb-4">
+                            <div class="w-12 h-12 bg-green-100 rounded-lg flex items-center justify-center mr-4">
+                                <i class="fas fa-paint-roller text-green-600 text-xl"></i>
+                            </div>
+                            <div>
+                                <h3 class="font-semibold text-gray-900">Painting</h3>
+                                <p class="text-sm text-gray-600">Starting at $199</p>
+                            </div>
+                        </div>
+                        <p class="text-sm text-gray-600">Interior, exterior, and decorative painting</p>
+                    </div>
+
+                    <!-- Carpentry -->
+                    <div class="service-card border-2 border-gray-200 rounded-xl p-6" data-service="Carpentry" data-price="89" onclick="selectService(this)">
+                        <div class="flex items-center mb-4">
+                            <div class="w-12 h-12 bg-purple-100 rounded-lg flex items-center justify-center mr-4">
+                                <i class="fas fa-tools text-purple-600 text-xl"></i>
+                            </div>
+                            <div>
+                                <h3 class="font-semibold text-gray-900">Carpentry</h3>
+                                <p class="text-sm text-gray-600">Starting at $89</p>
+                            </div>
+                        </div>
+                        <p class="text-sm text-gray-600">Furniture, installations, and woodwork</p>
+                    </div>
+
+                    <!-- AC Repair -->
+                    <div class="service-card border-2 border-gray-200 rounded-xl p-6" data-service="AC Repair" data-price="79" onclick="selectService(this)">
+                        <div class="flex items-center mb-4">
+                            <div class="w-12 h-12 bg-blue-100 rounded-lg flex items-center justify-center mr-4">
+                                <i class="fas fa-snowflake text-blue-300 text-xl"></i>
+                            </div>
+                            <div>
+                                <h3 class="font-semibold text-gray-900">AC Repair</h3>
+                                <p class="text-sm text-gray-600">Starting at $79</p>
+                            </div>
+                        </div>
+                        <p class="text-sm text-gray-600">HVAC specialists for maintenance and repairs</p>
+                    </div>
+
+                    <!-- Cleaning -->
+                    <div class="service-card border-2 border-gray-200 rounded-xl p-6" data-service="Cleaning" data-price="99" onclick="selectService(this)">
+                        <div class="flex items-center mb-4">
+                            <div class="w-12 h-12 bg-pink-100 rounded-lg flex items-center justify-center mr-4">
+                                <i class="fas fa-broom text-pink-600 text-xl"></i>
+                            </div>
+                            <div>
+                                <h3 class="font-semibold text-gray-900">Cleaning</h3>
+                                <p class="text-sm text-gray-600">Starting at $99</p>
+                            </div>
+                        </div>
+                        <p class="text-sm text-gray-600">Professional cleaning services</p>
+                    </div>
+                </div>
+                <p class="error-message hidden" id="serviceError">Please select a service.</p>
+
+                <div class="flex justify-end">
+                    <button type="button" onclick="validateStep1()" class="bg-purple-600 text-white px-6 py-3 rounded-lg font-semibold hover:bg-purple-700 transition duration-200">
+                        Continue to Time Selection →
+                    </button>
+                </div>
+            </div>
+
+            <!-- Step 2: Time Selection -->
+            <div class="form-step" id="step-2">
+                <h2 class="text-2xl font-bold text-gray-900 mb-6">When do you need the service?</h2>
+                
+                <div class="grid md:grid-cols-2 gap-8 mb-8">
+                    <!-- Date Selection -->
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-4">Select Date</label>
+                        <div class="bg-gray-50 rounded-lg p-4">
+                            <div class="flex justify-between items-center mb-4">
+                                <button type="button" onclick="changeMonth(-1)" class="text-gray-600 hover:text-purple-600"><i class="fas fa-chevron-left"></i></button>
+                                <span id="currentMonthYear" class="font-semibold text-lg"></span>
+                                <button type="button" onclick="changeMonth(1)" class="text-gray-600 hover:text-purple-600"><i class="fas fa-chevron-right"></i></button>
+                            </div>
+                            <div class="grid grid-cols-7 gap-2 mb-4 text-xs text-gray-500 text-center">
+                                <div>Sun</div><div>Mon</div><div>Tue</div><div>Wed</div><div>Thu</div><div>Fri</div><div>Sat</div>
+                            </div>
+                            <div class="grid grid-cols-7 gap-2" id="calendarDays">
+                                <!-- Calendar days will be generated dynamically -->
+                            </div>
+                        </div>
+                        <p class="error-message hidden" id="dateError">Please select a date.</p>
+                    </div>
+
+                    <!-- Time Slots -->
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-4">Available Time Slots</label>
+                        <div class="grid grid-cols-3 gap-2" id="timeSlotsContainer">
+                            <!-- Time slots will be generated dynamically -->
+                            <div class="time-slot border border-gray-300 rounded-lg p-3 text-center text-sm" data-time="09:00 AM" onclick="selectTimeSlot(this)">9:00 AM</div>
+                            <div class="time-slot border border-gray-300 rounded-lg p-3 text-center text-sm" data-time="10:00 AM" onclick="selectTimeSlot(this)">10:00 AM</div>
+                            <div class="time-slot border border-gray-300 rounded-lg p-3 text-center text-sm" data-time="11:00 AM" onclick="selectTimeSlot(this)">11:00 AM</div>
+                            <div class="time-slot border border-gray-300 rounded-lg p-3 text-center text-sm" data-time="12:00 PM" onclick="selectTimeSlot(this)">12:00 PM</div>
+                            <div class="time-slot border border-gray-300 rounded-lg p-3 text-center text-sm" data-time="01:00 PM" onclick="selectTimeSlot(this)">1:00 PM</div>
+                            <div class="time-slot border border-gray-300 rounded-lg p-3 text-center text-sm" data-time="02:00 PM" onclick="selectTimeSlot(this)">2:00 PM</div>
+                            <div class="time-slot border border-gray-300 rounded-lg p-3 text-center text-sm" data-time="03:00 PM" onclick="selectTimeSlot(this)">3:00 PM</div>
+                            <div class="time-slot border border-gray-300 rounded-lg p-3 text-center text-sm" data-time="04:00 PM" onclick="selectTimeSlot(this)">4:00 PM</div>
+                            <div class="time-slot border border-gray-300 rounded-lg p-3 text-center text-sm" data-time="05:00 PM" onclick="selectTimeSlot(this)">5:00 PM</div>
+                        </div>
+                        <p class="error-message hidden" id="timeSlotError">Please select a time slot.</p>
+                    </div>
+                </div>
+
+                <div class="flex justify-between">
+                    <button type="button" onclick="prevStep(1)" class="text-gray-600 px-6 py-3 rounded-lg font-semibold hover:text-gray-800 transition duration-200">
+                        ← Back
+                    </button>
+                    <button type="button" onclick="validateStep2()" class="bg-purple-600 text-white px-6 py-3 rounded-lg font-semibold hover:bg-purple-700 transition duration-200">
+                        Continue to Details →
+                    </button>
+                </div>
+            </div>
+
+            <!-- Step 3: Service Details -->
+            <div class="form-step" id="step-3">
+                <h2 class="text-2xl font-bold text-gray-900 mb-6">Tell us more about your service</h2>
+                
+                <div class="mb-6">
+                    <label for="customerName" class="block text-sm font-medium text-gray-700 mb-2">Full Name</label>
+                    <input type="text" id="customerName" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500" placeholder="Enter your full name" required>
+                    <p class="error-message hidden" id="customerNameError">Your name is required.</p>
+                </div>
+                
+                <div class="mb-6">
+                    <label for="serviceLocation" class="block text-sm font-medium text-gray-700 mb-2">Service Location</label>
+                    <input type="text" id="serviceLocation" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500" placeholder="Enter your address" required>
+                    <p class="error-message hidden" id="serviceLocationError">Service Location is required.</p>
+                </div>
+
+                <div class="mb-6">
+                    <label for="serviceDescription" class="block text-sm font-medium text-gray-700 mb-2">Service Description</label>
+                    <textarea id="serviceDescription" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500" rows="4" placeholder="Please describe what you need done..." required></textarea>
+                    <p class="error-message hidden" id="serviceDescriptionError">Service Description is required.</p>
+                </div>
+
+                <div class="mb-6">
+                    <label class="block text-sm font-medium text-gray-700 mb-4">Upload Photos (Optional)</label>
+                    <div class="border-2 border-dashed border-gray-300 rounded-lg p-6 text-center">
+                        <i class="fas fa-camera text-3xl text-gray-400 mb-3"></i>
+                        <p class="text-gray-600 mb-2">Add photos to help us understand your needs</p>
+                        <p class="text-sm text-gray-500">JPG, PNG, or GIF files</p>
+                        <input type="file" class="hidden" id="photo-upload" multiple accept="image/*">
+                        <button type="button" onclick="document.getElementById('photo-upload').click()" class="mt-3 bg-gray-100 text-gray-700 px-4 py-2 rounded-lg text-sm hover:bg-gray-200">
+                            Choose Photos
+                        </button>
+                    </div>
+                </div>
+
+                <div class="mb-8">
+                    <label for="contactPhone" class="block text-sm font-medium text-gray-700 mb-2">Contact Phone</label>
+                    <input type="tel" id="contactPhone" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500" placeholder="+1 (555) 123-4567" required>
+                    <p class="error-message hidden" id="contactPhoneError">Contact Phone is required.</p>
+                </div>
+
+                <div class="flex justify-between">
+                    <button type="button" onclick="prevStep(2)" class="text-gray-600 px-6 py-3 rounded-lg font-semibold hover:text-gray-800 transition duration-200">
+                        ← Back
+                    </button>
+                    <button type="button" onclick="validateStep3()" class="bg-purple-600 text-white px-6 py-3 rounded-lg font-semibold hover:bg-purple-700 transition duration-200">
+                        Review & Confirm →
+                    </button>
+                </div>
+            </div>
+
+            <!-- Step 4: Confirmation -->
+            <div class="form-step" id="step-4">
+                <h2 class="text-2xl font-bold text-gray-900 mb-6">Confirm Your Booking</h2>
+                
+                <div class="bg-gray-50 rounded-lg p-6 mb-6">
+                    <h3 class="font-semibold text-lg mb-4 text-purple-600">Service Summary</h3>
+                    <div class="grid md:grid-cols-2 gap-6 text-sm">
+                        <div>
+                            <p class="text-gray-600 mb-1">Service Type</p>
+                            <p class="font-medium" id="confirmServiceType"></p>
+                        </div>
+                        <div>
+                            <p class="text-gray-600 mb-1">Scheduled Time</p>
+                            <p class="font-medium" id="confirmScheduledTime"></p>
+                        </div>
+                        <div>
+                            <p class="text-gray-600 mb-1">Location</p>
+                            <p class="font-medium" id="confirmLocation"></p>
+                        </div>
+                        <div>
+                            <p class="text-gray-600 mb-1">Description</p>
+                            <p class="font-medium" id="confirmDescription"></p>
+                        </div>
+                        <div>
+                            <p class="text-gray-600 mb-1">Contact Phone</p>
+                            <p class="font-medium" id="confirmContactPhone"></p>
+                        </div>
+                        <div>
+                            <p class="text-gray-600 mb-1">Your Name</p>
+                            <p class="font-medium" id="confirmCustomerName"></p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bg-gray-50 rounded-lg p-6 mb-6">
+                    <h3 class="font-semibold text-lg mb-4 text-purple-600">Pricing</h3>
+                    <div class="space-y-2 text-sm">
+                        <div class="flex justify-between">
+                            <span class="text-gray-600">Service Fee (Starting from)</span>
+                            <span class="font-medium" id="confirmServiceFee">$0.00</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span class="text-gray-600">Platform Fee</span>
+                            <span class="font-medium">$5.00</span>
+                        </div>
+                        <div class="border-t pt-2 mt-2">
+                            <div class="flex justify-between font-semibold">
+                                <span>Total (Starting at)</span>
+                                <span class="text-purple-600" id="confirmTotal">$5.00</span>
+                            </div>
+                        </div>
+                    </div>
+                    <p class="text-xs text-gray-500 mt-2">The final price may vary based on the actual work required.</p>
+                </div>
+
+                <div class="mb-6">
+                    <label class="flex items-start">
+                        <input type="checkbox" id="termsAgree" class="rounded text-purple-600 mr-3 mt-1" checked required>
+                        <span class="text-sm text-gray-600">
+                            I agree to the <a href="#" class="text-purple-600 hover:underline">Terms of Service</a>.
+                        </span>
+                    </label>
+                    <p class="error-message hidden" id="termsAgreeError">You must agree to the terms and conditions.</p>
+                </div>
+
+                <div class="flex justify-between">
+                    <button type="button" onclick="prevStep(3)" class="text-gray-600 px-6 py-3 rounded-lg font-semibold hover:text-gray-800 transition duration-200">
+                        ← Back
+                    </button>
+                    <button type="button" id="confirmBookingButton" onclick="confirmBooking()" class="bg-green-600 text-white px-8 py-3 rounded-lg font-semibold hover:bg-green-700 transition duration-200 flex items-center justify-center">
+                        Confirm Booking
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Booking Confirmation Modal -->
+    <div id="confirmation-modal" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center hidden z-50">
+        <div class="bg-white rounded-xl p-8 max-w-md mx-4 text-center">
+            <div class="w-16 h-16 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                <i class="fas fa-check text-green-600 text-2xl"></i>
+            </div>
+            <h3 class="text-xl font-semibold mb-4">Booking Confirmed!</h3>
+            <p class="text-gray-600 mb-2">
+                Your <strong id="modalServiceType"></strong> service is scheduled for <strong id="modalScheduledTime"></strong>
+            </p>
+            <p class="text-sm text-gray-500 mb-6">
+                You'll receive a confirmation email. You can check the status on your dashboard.
+            </p>
+            
+            <div class="bg-gray-50 rounded-lg p-4 mb-6 text-left text-sm">
+                <div class="flex justify-between mb-2">
+                    <span>Booking ID:</span>
+                    <span class="font-mono" id="modalBookingId">SL-2024-....</span>
+                </div>
+                <div class="flex justify-between">
+                    <span>Status:</span>
+                    <span class="font-medium text-yellow-600">Pending Assignment</span>
+                </div>
+            </div>
+
+            <div class="flex flex-col sm:flex-row gap-3">
+                <button type="button" onclick="closeToHome()" class="bg-purple-600 text-white px-6 py-2 rounded-lg hover:bg-purple-700">
+                    Back to Home
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 
+      ============================================================
+      FIREBASE SDK AND NEW JAVASCRIPT LOGIC
+      ============================================================
+    -->
+    <script type="module">
+        // ---
+        // --- NEW CLEANUP: Importing from our single config file
+        // ---
+        import { auth, db } from './firebase-config.js';
+        
+        // Import only the *functions* this page needs
+        import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { 
+            collection, 
+            addDoc,
+            serverTimestamp 
+        } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        // ---
+        // --- REDUNDANT CODE REMOVED ---
+        // --- The 20-line firebaseConfig and init lines are gone.
+        // ---
+
+        // --- Global state variables ---
+        let currentStep = 1;
+        let selectedService = { type: null, price: 0 };
+        let selectedDate = null; // This will be a Date object
+        let selectedTimeSlot = null;
+        let currentCalendarDate = new Date(); // For calendar navigation
+        let currentUser = null; // To store the logged-in user
+
+        const platformFee = 5.00; // Fixed platform fee
+        
+        // --- Make functions globally available for inline onclick ---
+        window.validateStep1 = validateStep1;
+        window.validateStep2 = validateStep2;
+        window.validateStep3 = validateStep3;
+        window.nextStep = nextStep;
+        window.prevStep = prevStep;
+        window.selectService = selectService;
+        window.selectDate = selectDate;
+        window.selectTimeSlot = selectTimeSlot;
+        window.generateCalendar = generateCalendar;
+        window.changeMonth = changeMonth;
+        window.populateConfirmation = populateConfirmation;
+        window.confirmBooking = confirmBooking; // <-- The upgraded one
+        window.closeToHome = closeToHome;
+        // Make this global so other scripts can use it
+        window.showErrorMessage = showErrorMessage;
+        
+        // --- Listen for Auth State Changes ---
+        // This checks if a user is logged in
+        onAuthStateChanged(auth, (user) => {
+            if (user) {
+                // User is signed in
+                currentUser = user;
+                // Pre-fill the customer name if we are on Step 3
+                const customerNameInput = document.getElementById('customerName');
+                if (customerNameInput) {
+                    // Tries to get a display name, if not, uses email
+                    customerNameInput.value = user.displayName || user.email.split('@')[0];
+                }
+            } else {
+                // User is signed out
+                currentUser = null;
+                // If no user, redirect to login to book
+                // For now, we'll just let them book, but we'll show an error
+                console.log("No user signed in. Booking will be anonymous.");
+            }
+        });
+
+
+        function showErrorMessage(elementId, message, show) {
+            const errorElement = document.getElementById(elementId);
+            if (!errorElement) return;
+            const inputElement = errorElement.previousElementSibling; 
+            if (show) {
+                errorElement.textContent = message;
+                errorElement.classList.remove('hidden');
+                if (inputElement && inputElement.tagName !== 'DIV') { 
+                    inputElement.classList.add('input-error');
+                }
+            } else {
+                errorElement.classList.add('hidden');
+                if (inputElement && inputElement.tagName !== 'DIV') {
+                    inputElement.classList.remove('input-error');
+                }
+            }
+        }
+
+        function validateStep1() {
+            if (!selectedService.type) {
+                showErrorMessage('serviceError', 'Please select a service.', true);
+                return;
+            } else {
+                showErrorMessage('serviceError', '', false);
+            }
+            nextStep(2);
+        }
+
+        function validateStep2() {
+            if (!selectedDate) {
+                showErrorMessage('dateError', 'Please select a date.', true);
+                return;
+            } else {
+                showErrorMessage('dateError', '', false);
+            }
+            if (!selectedTimeSlot) {
+                showErrorMessage('timeSlotError', 'Please select a time slot.', true);
+                return;
+            } else {
+                showErrorMessage('timeSlotError', '', false);
+            }
+            nextStep(3);
+        }
+
+        function validateStep3() {
+            let isValid = true;
+            const customerName = document.getElementById('customerName');
+            const serviceLocation = document.getElementById('serviceLocation');
+            const serviceDescription = document.getElementById('serviceDescription');
+            const contactPhone = document.getElementById('contactPhone');
+
+            if (customerName.value.trim() === '') { showErrorMessage('customerNameError', 'Your name is required.', true); isValid = false; } else { showErrorMessage('customerNameError', '', false); }
+            if (serviceLocation.value.trim() === '') { showErrorMessage('serviceLocationError', 'Service Location is required.', true); isValid = false; } else { showErrorMessage('serviceLocationError', '', false); }
+            if (serviceDescription.value.trim() === '') { showErrorMessage('serviceDescriptionError', 'Service Description is required.', true); isValid = false; } else { showErrorMessage('serviceDescriptionError', '', false); }
+            if (contactPhone.value.trim() === '') { showErrorMessage('contactPhoneError', 'Contact Phone is required.', true); isValid = false; } else { showErrorMessage('contactPhoneError', '', false); }
+
+            if (isValid) {
+                nextStep(4);
+            }
+        }
+
+        function nextStep(step) {
+            document.getElementById(`step-${currentStep}`).classList.remove('active');
+            document.getElementById(`step-${step}`).classList.add('active');
+            
+            document.getElementById(`step-${currentStep}-indicator`).classList.remove('active');
+            document.getElementById(`step-${step}-indicator`).classList.add('active');
+            
+            for (let i = 1; i < step; i++) {
+                document.getElementById(`step-${i}-indicator`).classList.add('completed');
+            }
+            if (step < currentStep) {
+                for (let i = step + 1; i <= 4; i++) {
+                    document.getElementById(`step-${i}-indicator`).classList.remove('completed');
+                }
+            }
+
+            currentStep = step;
+            window.scrollTo(0, 0); // Scroll to top
+
+            if (step === 4) {
+                populateConfirmation();
+            }
+        }
+
+        function prevStep(step) {
+            document.getElementById(`step-${currentStep}`).classList.remove('active');
+            document.getElementById(`step-${step}`).classList.add('active');
+            
+            document.getElementById(`step-${currentStep}-indicator`).classList.remove('active');
+            document.getElementById(`step-${step}-indicator`).classList.add('active');
+            
+            for (let i = currentStep; i <= 4; i++) {
+                document.getElementById(`step-${i}-indicator`).classList.remove('completed');
+            }
+
+            currentStep = step;
+            window.scrollTo(0, 0); // Scroll to top
+        }
+
+        function selectService(element) {
+            document.querySelectorAll('.service-card').forEach(card => {
+                card.classList.remove('selected');
+            });
+            
+            element.classList.add('selected');
+            selectedService.type = element.dataset.service;
+            selectedService.price = parseFloat(element.dataset.price);
+            showErrorMessage('serviceError', '', false); 
+        }
+
+        function selectDate(element, dateStr) {
+            // Re-create date object to avoid timezone issues
+            const date = new Date(dateStr);
+            document.querySelectorAll('.date-cell').forEach(cell => {
+                cell.classList.remove('selected-date');
+            });
+            element.classList.add('selected-date');
+            selectedDate = date; // Store the Date object
+            showErrorMessage('dateError', '', false);
+        }
+
+        function selectTimeSlot(element) {
+            document.querySelectorAll('.time-slot').forEach(slot => {
+                slot.classList.remove('selected');
+            });
+            
+            element.classList.add('selected');
+            selectedTimeSlot = element.dataset.time;
+            showErrorMessage('timeSlotError', '', false);
+        }
+
+        function generateCalendar(year, month) {
+            const calendarDays = document.getElementById('calendarDays');
+            calendarDays.innerHTML = '';
+            document.getElementById('currentMonthYear').innerText = new Date(year, month).toLocaleString('default', { month: 'long', year: 'numeric' });
+
+            const firstDayOfMonth = new Date(year, month, 1).getDay();
+            const daysInMonth = new Date(year, month + 1, 0).getDate();
+            const today = new Date();
+            today.setHours(0, 0, 0, 0); 
+
+            for (let i = 0; i < firstDayOfMonth; i++) {
+                const emptyCell = document.createElement('div');
+                emptyCell.className = 'date-cell text-gray-400';
+                calendarDays.appendChild(emptyCell);
+            }
+
+            for (let day = 1; day <= daysInMonth; day++) {
+                const date = new Date(year, month, day);
+                const dateCell = document.createElement('div');
+                dateCell.className = 'date-cell';
+                dateCell.textContent = day;
+
+                if (date < today) { 
+                    dateCell.classList.add('text-gray-400');
+                    dateCell.style.cursor = 'not-allowed';
+                } else {
+                    // Store date as string to avoid issues
+                    const dateStr = date.toISOString();
+                    dateCell.onclick = () => selectDate(dateCell, dateStr);
+                    if (selectedDate && selectedDate.toDateString() === date.toDateString()) {
+                        dateCell.classList.add('selected-date');
+                    }
+                }
+                calendarDays.appendChild(dateCell);
+            }
+        }
+
+        function changeMonth(delta) {
+            currentCalendarDate.setMonth(currentCalendarDate.getMonth() + delta);
+            generateCalendar(currentCalendarDate.getFullYear(), currentCalendarDate.getMonth());
+        }
+
+        function getFormattedDate(date) {
+            if (!date) return 'N/A';
+            const today = new Date();
+            today.setHours(0,0,0,0);
+            const tomorrow = new Date(today);
+            tomorrow.setDate(today.getDate() + 1);
+
+            if (date.toDateString() === today.toDateString()) return 'Today';
+            if (date.toDateString() === tomorrow.toDateString()) return 'Tomorrow';
+            return date.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' });
+        }
+
+        function populateConfirmation() {
+            const formattedDate = getFormattedDate(selectedDate);
+            const scheduledTime = `${formattedDate} at ${selectedTimeSlot || 'N/A'}`;
+
+            document.getElementById('confirmServiceType').innerText = selectedService.type || 'N/A';
+            document.getElementById('confirmScheduledTime').innerText = scheduledTime;
+            document.getElementById('confirmLocation').innerText = document.getElementById('serviceLocation').value || 'N/A';
+            document.getElementById('confirmDescription').innerText = document.getElementById('serviceDescription').value || 'N/A';
+            document.getElementById('confirmContactPhone').innerText = document.getElementById('contactPhone').value || 'N/A';
+            document.getElementById('confirmCustomerName').innerText = document.getElementById('customerName').value || 'N/A';
+
+            document.getElementById('confirmServiceFee').innerText = `$${selectedService.price.toFixed(2)}`;
+            document.getElementById('confirmTotal').innerText = `$${(selectedService.price + platformFee).toFixed(2)}`;
+        }
+
+        // ---
+        // --- THIS IS THE UPGRADED FUNCTION ---
+        // ---
+        async function confirmBooking() {
+            const termsAgree = document.getElementById('termsAgree');
+            if (!termsAgree.checked) {
+                showErrorMessage('termsAgreeError', 'You must agree to the terms and conditions.', true);
+                return;
+            } else {
+                showErrorMessage('termsAgreeError', '', false);
+            }
+
+            // Show loading spinner
+            const confirmButton = document.getElementById('confirmBookingButton');
+            confirmButton.disabled = true;
+            confirmButton.innerHTML = `<span class="spinner"></span> Confirming...`;
+
+            // 1. Get all the data into an object
+            const bookingData = {
+                // User info
+                customerName: document.getElementById('customerName').value,
+                customerContactPhone: document.getElementById('contactPhone').value,
+                customerUserId: currentUser ? currentUser.uid : null,
+                customerEmail: currentUser ? currentUser.email : 'anonymous',
+                
+                // Service info
+                serviceType: selectedService.type,
+                serviceBasePrice: selectedService.price,
+                serviceLocation: document.getElementById('serviceLocation').value,
+                serviceDescription: document.getElementById('serviceDescription').value,
+
+                // Scheduling
+                scheduledDate: selectedDate.toISOString(), // Save as ISO string
+                scheduledTimeSlot: selectedTimeSlot,
+                scheduledTime: `${getFormattedDate(selectedDate)} at ${selectedTimeSlot}`, // For admin display
+                
+                // Status
+                status: 'Pending', // Default status for new bookings
+                createdAt: serverTimestamp(),
+                
+                // Admin fields
+                assignedSupplierId: null,
+                assignedSupplierName: null,
+            };
+
+            try {
+                // 2. Save the data to the "bookings" collection in Firestore
+                const docRef = await addDoc(collection(db, "bookings"), bookingData);
+                console.log("Booking document written with ID: ", docRef.id);
+
+                // 3. Show the success modal
+                document.getElementById('modalServiceType').innerText = selectedService.type || 'N/A';
+                document.getElementById('modalScheduledTime').innerText = `${getFormattedDate(selectedDate)} at ${selectedTimeSlot || 'N/A'}`;
+                document.getElementById('modalBookingId').innerText = docRef.id.slice(-6).toUpperCase();
+                document.getElementById('confirmation-modal').classList.remove('hidden');
+
+            } catch (error) {
+                console.error("Error adding booking document: ", error);
+                showErrorMessage('termsAgreeError', 'Error: Could not confirm booking. Please try again.', true);
+                // Re-enable button on error
+                confirmButton.disabled = false;
+                confirmButton.innerHTML = `Confirm Booking`;
+            }
+        }
+
+        function closeToHome() {
+            document.getElementById('confirmation-modal').classList.add('hidden');
+            window.location.href = './index.html'; // Redirect to main page
+        }
+
+        // --- Initialize on page load ---
+        document.addEventListener('DOMContentLoaded', function() {
+            // Initialize calendar
+            generateCalendar(currentCalendarDate.getFullYear(), currentCalendarDate.getMonth());
+
+            // Select plumbing by default
+            const plumbingCard = document.querySelector('.service-card[data-service="Plumbing"]');
+            if (plumbingCard) {
+                selectService(plumbingCard);
+            }
+
+            // Select a default date (e.g., tomorrow) and time slot
+            const today = new Date();
+            const tomorrow = new Date(today);
+            tomorrow.setDate(today.getDate() + 1);
+            
+            // We set selectedDate, but we can't click the cell
+            selectedDate = tomorrow; 
+            
+            // Re-generate calendar to show 'tomorrow' as selected
+            generateCalendar(tomorrow.getFullYear(), tomorrow.getMonth());
+            
+            const defaultTimeSlot = document.querySelector('.time-slot[data-time="01:00 PM"]');
+            if (defaultTimeSlot) {
+                selectTimeSlot(defaultTimeSlot);
+            }
+
+            // Add blur event listeners for validation
+            const inputs = document.querySelectorAll('.form-step input, .form-step textarea');
+            inputs.forEach(input => {
+                input.addEventListener('blur', function() {
+                    if (this.hasAttribute('required') && this.value.trim() === '') {
+                        this.classList.add('input-error');
+                        const errorId = this.id + 'Error';
+                        if (errorId) {
+                            window.showErrorMessage(errorId, 'This field is required.', true);
+                        }
+                    } else {
+                        this.classList.remove('input-error');
+                        const errorId = this.id + 'Error';
+                        if (errorId) {
+                             window.showErrorMessage(errorId, '', false);
+                        }
+                    }
+                });
+            });
+
+            // Special handling for terms checkbox
+            document.getElementById('termsAgree').addEventListener('change', function() {
+                if (this.checked) {
+                    window.showErrorMessage('termsAgreeError', '', false);
+                }
+            });
+        });
+    </script>
+</body>
+</html>
